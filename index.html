@@ -1,0 +1,3569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#050914">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OutboundPro">
+<meta name="description" content="B2B Appointment Setter Beginner's Guide – Outbound Mastery">
+<title>OutboundPro – Appointment Setter Mastery</title>
+
+<!-- PWA Manifest inline -->
+<script>
+const manifestData = {
+  name: "OutboundPro – Appointment Setter Mastery",
+  short_name: "OutboundPro",
+  description: "B2B Outbound Mastery Training App",
+  start_url: "/",
+  display: "standalone",
+  background_color: "#050914",
+  theme_color: "#050914",
+  icons: [{ src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' fill='%23050914'/><text y='120' font-size='120' text-anchor='middle' x='96'>📞</text></svg>", sizes: "192x192", type: "image/svg+xml" }]
+};
+const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+const manifestUrl = URL.createObjectURL(blob);
+document.write('<link rel="manifest" href="' + manifestUrl + '">');
+</script>
+
+<style>
+/* ============================================================
+   DESIGN TOKENS & CSS VARIABLES
+   ============================================================ */
+:root {
+  /* Colors */
+  --bg-base:        #050914;
+  --bg-card:        #0b1023;
+  --bg-elevated:    #101828;
+  --bg-glass:       rgba(16, 24, 40, 0.85);
+  --accent-primary: #00e5ff;
+  --accent-gold:    #f5c518;
+  --accent-green:   #00e676;
+  --accent-red:     #ff5252;
+  --accent-purple:  #b388ff;
+  --text-primary:   #f0f4ff;
+  --text-secondary: #8899bb;
+  --text-muted:     #4a5a7a;
+  --border-subtle:  rgba(0, 229, 255, 0.1);
+  --border-active:  rgba(0, 229, 255, 0.4);
+  --glow-primary:   0 0 20px rgba(0, 229, 255, 0.3);
+  --glow-gold:      0 0 20px rgba(245, 197, 24, 0.3);
+
+  /* Typography – 2 fonts, 4 sizes only */
+  --font-display:   'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-body:      'DM Sans', 'Segoe UI', sans-serif;
+  --size-xs:        0.75rem;   /* 12px */
+  --size-sm:        0.875rem;  /* 14px */
+  --size-base:      1rem;      /* 16px */
+  --size-lg:        1.375rem;  /* 22px */
+  --size-xl:        1.875rem;  /* 30px – display only */
+
+  /* Spacing (8px grid) */
+  --sp-1: 8px;
+  --sp-2: 16px;
+  --sp-3: 24px;
+  --sp-4: 32px;
+  --sp-5: 40px;
+  --sp-6: 48px;
+
+  /* Radius */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 24px;
+
+  /* Nav */
+  --nav-h: 72px;
+  --nav-icon-sz: 24px;
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  font-size: var(--size-base);
+  color: var(--text-primary);
+  background: var(--bg-base);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================================
+   GOOGLE FONTS IMPORT (CDN allowed)
+   ============================================================ */
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   LAYOUT SHELL
+   ============================================================ */
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.page {
+  display: none;
+  flex: 1;
+  padding: var(--sp-2);
+  padding-bottom: calc(var(--nav-h) + var(--sp-2));
+  padding-top: var(--sp-2);
+  overflow-y: auto;
+  min-height: 100dvh;
+}
+.page.active { display: block; }
+
+/* ============================================================
+   BOTTOM NAVIGATION
+   ============================================================ */
+#bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  height: var(--nav-h);
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  z-index: 1000;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: var(--sp-1) 0;
+  position: relative;
+  min-height: 44px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  transition: color 0.2s ease;
+  text-decoration: none;
+}
+
+.nav-item::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 10%; right: 10%;
+  height: 2px;
+  background: var(--accent-primary);
+  border-radius: 0 0 2px 2px;
+  box-shadow: var(--glow-primary);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.nav-item.active::before { opacity: 1; }
+
+.nav-icon-wrap {
+  width: 36px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-sm);
+  background: transparent;
+  transition: background 0.25s ease;
+}
+
+.nav-item.active .nav-icon-wrap {
+  background: rgba(0, 229, 255, 0.12);
+}
+
+.nav-icon {
+  width: var(--nav-icon-sz);
+  height: var(--nav-icon-sz);
+  fill: currentColor;
+}
+
+.nav-label {
+  font-family: var(--font-body);
+  font-size: var(--size-xs);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.nav-item.active { color: var(--accent-primary); }
+.nav-item:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+/* ============================================================
+   TYPOGRAPHY
+   ============================================================ */
+.t-display {
+  font-family: var(--font-display);
+  font-size: var(--size-xl);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+.t-heading {
+  font-family: var(--font-display);
+  font-size: var(--size-lg);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+.t-body {
+  font-family: var(--font-body);
+  font-size: var(--size-base);
+  font-weight: 400;
+  line-height: 1.6;
+}
+.t-small {
+  font-family: var(--font-body);
+  font-size: var(--size-sm);
+  line-height: 1.5;
+}
+.t-label {
+  font-family: var(--font-body);
+  font-size: var(--size-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.text-accent   { color: var(--accent-primary); }
+.text-gold     { color: var(--accent-gold); }
+.text-green    { color: var(--accent-green); }
+.text-muted    { color: var(--text-secondary); }
+.text-dim      { color: var(--text-muted); }
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-lg);
+  padding: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+.card-glass {
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-lg);
+  padding: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+.card-accent {
+  border-color: var(--border-active);
+  box-shadow: var(--glow-primary);
+}
+.card-gold {
+  border-color: rgba(245, 197, 24, 0.35);
+  box-shadow: var(--glow-gold);
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  min-height: 44px;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-md);
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: var(--size-sm);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+
+.btn-primary {
+  background: var(--accent-primary);
+  color: #050914;
+}
+.btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+.btn-secondary {
+  background: rgba(0, 229, 255, 0.1);
+  color: var(--accent-primary);
+  border: 1px solid var(--border-active);
+}
+.btn-secondary:hover { background: rgba(0, 229, 255, 0.18); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+.btn-ghost:hover { color: var(--text-primary); border-color: var(--border-active); }
+
+.btn-sm { min-height: 36px; padding: 6px var(--sp-2); font-size: var(--size-xs); }
+.btn-full { width: 100%; }
+
+/* ============================================================
+   PROGRESS ELEMENTS
+   ============================================================ */
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-gold));
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+
+.progress-ring-wrap {
+  position: relative;
+  width: 80px;
+  height: 80px;
+}
+.progress-ring-wrap svg { transform: rotate(-90deg); }
+.progress-ring-track { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 6; }
+.progress-ring-fill {
+  fill: none;
+  stroke: var(--accent-primary);
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.7s ease;
+  filter: drop-shadow(0 0 4px rgba(0,229,255,0.5));
+}
+.progress-ring-label {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: var(--size-lg);
+  font-weight: 800;
+  color: var(--accent-primary);
+}
+
+/* ============================================================
+   STAT CHIPS & BADGES
+   ============================================================ */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-1);
+  margin-bottom: var(--sp-2);
+}
+.stat-chip {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  padding: var(--sp-1);
+  text-align: center;
+}
+.stat-val {
+  font-family: var(--font-display);
+  font-size: var(--size-lg);
+  font-weight: 800;
+  color: var(--accent-primary);
+  line-height: 1;
+}
+.stat-lbl {
+  font-size: var(--size-xs);
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: var(--size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.badge-cyan { background: rgba(0,229,255,0.12); color: var(--accent-primary); border: 1px solid rgba(0,229,255,0.25); }
+.badge-gold { background: rgba(245,197,24,0.12); color: var(--accent-gold); border: 1px solid rgba(245,197,24,0.25); }
+.badge-green { background: rgba(0,230,118,0.12); color: var(--accent-green); border: 1px solid rgba(0,230,118,0.25); }
+.badge-red { background: rgba(255,82,82,0.12); color: var(--accent-red); border: 1px solid rgba(255,82,82,0.25); }
+
+/* ============================================================
+   MODULE LESSON ITEMS
+   ============================================================ */
+.lesson-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  margin-bottom: var(--sp-1);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 44px;
+}
+.lesson-item:hover { border-color: var(--border-active); }
+.lesson-item:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; border-radius: var(--r-md); }
+
+.lesson-check {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  margin-top: 2px;
+}
+.lesson-item.done .lesson-check {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #050914;
+}
+.lesson-item.done { opacity: 0.7; }
+
+.lesson-body { flex: 1; }
+.lesson-title { font-weight: 600; font-size: var(--size-sm); color: var(--text-primary); }
+.lesson-meta { font-size: var(--size-xs); color: var(--text-secondary); margin-top: 2px; }
+
+/* ============================================================
+   EXPANDABLE SECTIONS
+   ============================================================ */
+.expand-section { margin-bottom: var(--sp-1); }
+.expand-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: var(--sp-2);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  text-align: left;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--size-sm);
+  font-weight: 600;
+  min-height: 44px;
+  transition: border-color 0.2s ease;
+}
+.expand-trigger:hover { border-color: var(--border-active); }
+.expand-trigger:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+.expand-trigger .chevron {
+  transition: transform 0.25s ease;
+  color: var(--accent-primary);
+  font-size: var(--size-base);
+}
+.expand-trigger.open .chevron { transform: rotate(180deg); }
+.expand-content {
+  display: none;
+  padding: var(--sp-2);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-top: none;
+  border-radius: 0 0 var(--r-md) var(--r-md);
+  animation: fadeIn 0.2s ease;
+}
+.expand-content.open { display: block; }
+
+/* ============================================================
+   CHECKLIST ITEMS
+   ============================================================ */
+.checklist { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  font-size: var(--size-sm);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.checklist li::before {
+  content: '▸';
+  color: var(--accent-primary);
+  font-size: var(--size-xs);
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+.checklist li b { color: var(--text-primary); }
+
+/* ============================================================
+   FORMS & INPUTS
+   ============================================================ */
+.form-group {
+  margin-bottom: var(--sp-2);
+}
+.form-label {
+  display: block;
+  font-size: var(--size-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+.form-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px var(--sp-2);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--size-sm);
+  transition: border-color 0.2s ease;
+  outline: none;
+}
+.form-input:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(0,229,255,0.15);
+}
+.form-select-wrap {
+  position: relative;
+  width: 100%;
+}
+.form-select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px var(--sp-5) 10px var(--sp-2);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--size-sm);
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+.form-select:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(0,229,255,0.15);
+}
+.form-select option { background: var(--bg-elevated); }
+.form-select-wrap::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--accent-primary);
+  pointer-events: none;
+}
+
+/* ============================================================
+   GRID LOG LAYOUT
+   ============================================================ */
+.log-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1px;
+  background: var(--border-subtle);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  margin-bottom: var(--sp-2);
+}
+.log-grid-header {
+  background: var(--bg-elevated);
+  padding: 8px 6px;
+  font-size: var(--size-xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-align: center;
+}
+.log-grid-cell {
+  background: var(--bg-card);
+  padding: 10px 6px;
+  font-size: var(--size-xs);
+  color: var(--text-secondary);
+  text-align: center;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.log-grid-cell.outcome-set { color: var(--accent-green); font-weight: 600; }
+.log-grid-cell.outcome-cb { color: var(--accent-gold); font-weight: 600; }
+.log-grid-cell.outcome-no { color: var(--text-muted); }
+.log-grid-cell.outcome-vm { color: var(--accent-purple); font-weight: 600; }
+
+/* ============================================================
+   KPI INPUTS
+   ============================================================ */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-1);
+  margin-bottom: var(--sp-2);
+}
+.kpi-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  padding: var(--sp-2);
+  transition: border-color 0.2s ease;
+}
+.kpi-card:has(input:focus) { border-color: var(--border-active); }
+.kpi-card-label {
+  font-size: var(--size-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.kpi-card-input {
+  width: 100%;
+  background: none;
+  border: none;
+  font-family: var(--font-display);
+  font-size: var(--size-xl);
+  font-weight: 800;
+  color: var(--accent-primary);
+  outline: none;
+  min-height: 44px;
+  padding: 0;
+}
+.kpi-card-input::placeholder { color: var(--text-muted); }
+.kpi-card-sub {
+  font-size: var(--size-xs);
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+/* ============================================================
+   QUIZ / SCENARIO
+   ============================================================ */
+.quiz-option {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  background: var(--bg-elevated);
+  border: 2px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  margin-bottom: var(--sp-1);
+  min-height: 44px;
+  font-size: var(--size-sm);
+  transition: all 0.2s ease;
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  text-align: left;
+  width: 100%;
+}
+.quiz-option:hover { border-color: var(--border-active); }
+.quiz-option:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+.quiz-option.correct { border-color: var(--accent-green); background: rgba(0,230,118,0.08); }
+.quiz-option.wrong { border-color: var(--accent-red); background: rgba(255,82,82,0.08); }
+
+/* ============================================================
+   SECTION HEADERS
+   ============================================================ */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-2);
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: var(--size-lg);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* ============================================================
+   HERO / PAGE HEADER
+   ============================================================ */
+.page-hero {
+  padding: var(--sp-3) 0 var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+.hero-eyebrow {
+  font-size: var(--size-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+  margin-bottom: var(--sp-1);
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text-primary);
+  margin-bottom: var(--sp-1);
+}
+.hero-subtitle {
+  font-size: var(--size-sm);
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* ============================================================
+   STREAK CALENDAR
+   ============================================================ */
+.streak-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.streak-day {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+}
+.streak-day.active { background: var(--accent-primary); color: #050914; }
+.streak-day.partial { background: rgba(0,229,255,0.3); color: var(--accent-primary); }
+.streak-day.empty { background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border-subtle); }
+
+/* ============================================================
+   MODULE CARD
+   ============================================================ */
+.module-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-lg);
+  padding: var(--sp-2);
+  margin-bottom: var(--sp-2);
+  cursor: pointer;
+  transition: all 0.22s ease;
+  min-height: 44px;
+}
+.module-card:hover { border-color: var(--border-active); transform: translateY(-1px); }
+.module-card-top {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-1);
+}
+.module-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   DIVIDER
+   ============================================================ */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border-subtle);
+  margin: var(--sp-2) 0;
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+#toast {
+  position: fixed;
+  bottom: calc(var(--nav-h) + 16px);
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--bg-elevated);
+  border: 1px solid var(--accent-primary);
+  border-radius: var(--r-md);
+  padding: 10px var(--sp-2);
+  font-size: var(--size-sm);
+  font-weight: 500;
+  color: var(--accent-primary);
+  z-index: 2000;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  box-shadow: var(--glow-primary);
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ============================================================
+   SCRIPT / FRAMEWORK BLOCKS
+   ============================================================ */
+.script-block {
+  background: rgba(0,229,255,0.04);
+  border-left: 3px solid var(--accent-primary);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  padding: var(--sp-2);
+  margin: var(--sp-1) 0;
+  font-size: var(--size-sm);
+  font-style: italic;
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+.script-label {
+  font-size: var(--size-xs);
+  font-weight: 600;
+  font-style: normal;
+  color: var(--accent-primary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.framework-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-1);
+  margin-bottom: var(--sp-2);
+}
+.framework-item {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  padding: var(--sp-2);
+  text-align: center;
+}
+.framework-item .fi-icon { font-size: 28px; margin-bottom: 8px; display: block; }
+.framework-item .fi-label {
+  font-family: var(--font-display);
+  font-size: var(--size-base);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.framework-item .fi-sub { font-size: var(--size-xs); color: var(--text-secondary); margin-top: 4px; }
+
+/* ============================================================
+   ANIMATION
+   ============================================================ */
+@keyframes fadeIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+.animate-fade { animation: fadeIn 0.3s ease; }
+.pulse { animation: pulse 2s infinite; }
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 2px; }
+
+/* ============================================================
+   MISC
+   ============================================================ */
+.flex { display: flex; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.gap-1 { gap: var(--sp-1); }
+.gap-2 { gap: var(--sp-2); }
+.mb-1 { margin-bottom: var(--sp-1); }
+.mb-2 { margin-bottom: var(--sp-2); }
+.mb-3 { margin-bottom: var(--sp-3); }
+.mt-1 { margin-top: var(--sp-1); }
+.mt-2 { margin-top: var(--sp-2); }
+.w-full { width: 100%; }
+.truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Practice page specific */
+.practice-tabs {
+  display: flex;
+  gap: var(--sp-1);
+  margin-bottom: var(--sp-2);
+  background: var(--bg-elevated);
+  border-radius: var(--r-md);
+  padding: 4px;
+}
+.practice-tab {
+  flex: 1;
+  min-height: 36px;
+  border: none;
+  background: none;
+  border-radius: var(--r-sm);
+  font-family: var(--font-body);
+  font-size: var(--size-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 6px var(--sp-1);
+}
+.practice-tab.active {
+  background: var(--accent-primary);
+  color: #050914;
+}
+.practice-tab:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+
+.practice-panel { display: none; }
+.practice-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+/* Profile */
+.profile-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-purple));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 800;
+  color: #050914;
+  font-family: var(--font-display);
+  margin: 0 auto var(--sp-2);
+  box-shadow: var(--glow-primary);
+}
+
+.achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-1);
+}
+.achievement-item {
+  background: var(--bg-elevated);
+  border-radius: var(--r-md);
+  padding: var(--sp-1);
+  text-align: center;
+  border: 1px solid var(--border-subtle);
+  opacity: 0.4;
+  transition: opacity 0.2s;
+}
+.achievement-item.earned { opacity: 1; border-color: var(--accent-gold); }
+.achievement-item .ach-icon { font-size: 24px; display: block; margin-bottom: 4px; }
+.achievement-item .ach-name { font-size: 10px; color: var(--text-secondary); font-weight: 500; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===================== PAGE 1: HOME ===================== -->
+  <main id="page-home" class="page active" role="main" aria-label="Home Dashboard">
+    <div class="page-hero">
+      <div class="hero-eyebrow">👋 Welcome Back</div>
+      <h1 class="hero-title">OutboundPro</h1>
+      <p class="hero-subtitle">B2B Appointment Setter Mastery — Track your progress, build your skills.</p>
+    </div>
+
+    <!-- Overall Progress Ring -->
+    <div class="card card-accent mb-2">
+      <div class="flex-between mb-2">
+        <div>
+          <div class="t-heading">Overall Progress</div>
+          <div class="t-small text-muted" id="home-progress-label">0 of 42 lessons complete</div>
+        </div>
+        <div class="progress-ring-wrap">
+          <svg width="80" height="80" viewBox="0 0 80 80">
+            <circle class="progress-ring-track" cx="40" cy="40" r="34"/>
+            <circle class="progress-ring-fill" id="home-ring" cx="40" cy="40" r="34"
+              stroke-dasharray="213.6" stroke-dashoffset="213.6"/>
+          </svg>
+          <div class="progress-ring-label" id="home-ring-pct">0%</div>
+        </div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="home-bar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stat-row">
+      <div class="stat-chip">
+        <div class="stat-val" id="stat-streak">0</div>
+        <div class="stat-lbl">Day Streak 🔥</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-val" id="stat-calls">0</div>
+        <div class="stat-lbl">Calls Logged</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-val" id="stat-sets">0</div>
+        <div class="stat-lbl">Sets Made</div>
+      </div>
+    </div>
+
+    <!-- Weekly Target -->
+    <div class="card card-gold mb-2">
+      <div class="flex-between mb-1">
+        <div class="t-label text-gold">Weekly Target</div>
+        <span class="badge badge-gold" id="weekly-badge">0 / 5 Bookings</span>
+      </div>
+      <div class="progress-bar mb-1">
+        <div class="progress-fill" id="weekly-bar" style="width:0%; background: linear-gradient(90deg, var(--accent-gold), #ff9800)"></div>
+      </div>
+      <div class="t-small text-muted">Target: <b class="text-gold">5 qualified appointments</b> this week. Each booking drives pipeline.</div>
+    </div>
+
+    <!-- Motivational Card -->
+    <div class="card mb-2" id="motivation-card">
+      <div class="t-label text-accent mb-1">💡 PERFORMANCE INSIGHT</div>
+      <p class="t-small text-muted" id="motivation-text">Every qualified appointment you set has direct revenue impact. A closer closing at 20% means <b class="text-primary">5 sets = 1 deal</b>. Set more, earn more.</p>
+    </div>
+
+    <!-- Daily Drill Routine -->
+    <div class="card mb-2" style="border-color:rgba(0,230,118,0.3);box-shadow:0 0 20px rgba(0,230,118,0.08);">
+      <div class="flex-between mb-2">
+        <div class="t-label text-green">📋 TODAY'S DRILL ROUTINE</div>
+        <span class="badge badge-green" id="drill-badge">0 / 5 Done</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;" id="drill-list">
+        <div class="lesson-item" id="drill-0" onclick="toggleDrill(0)" tabindex="0" role="checkbox" aria-checked="false" onkeydown="if(event.key==='Enter'||event.key===' ')toggleDrill(0)">
+          <div class="lesson-check" id="drill-check-0"></div>
+          <div class="lesson-body">
+            <div class="lesson-title">📖 Read one script out loud (3×)</div>
+            <div class="lesson-meta">Go to Practice → Scripts tab</div>
+          </div>
+        </div>
+        <div class="lesson-item" id="drill-1" onclick="toggleDrill(1)" tabindex="0" role="checkbox" aria-checked="false" onkeydown="if(event.key==='Enter'||event.key===' ')toggleDrill(1)">
+          <div class="lesson-check" id="drill-check-1"></div>
+          <div class="lesson-body">
+            <div class="lesson-title">💬 Drill one objection response (cold)</div>
+            <div class="lesson-meta">Practice → Objections tab — pick one, say it aloud</div>
+          </div>
+        </div>
+        <div class="lesson-item" id="drill-2" onclick="toggleDrill(2)" tabindex="0" role="checkbox" aria-checked="false" onkeydown="if(event.key==='Enter'||event.key===' ')toggleDrill(2)">
+          <div class="lesson-check" id="drill-check-2"></div>
+          <div class="lesson-body">
+            <div class="lesson-title">🎭 Complete one Role-Play simulation</div>
+            <div class="lesson-meta">Practice → Role-Play tab</div>
+          </div>
+        </div>
+        <div class="lesson-item" id="drill-3" onclick="toggleDrill(3)" tabindex="0" role="checkbox" aria-checked="false" onkeydown="if(event.key==='Enter'||event.key===' ')toggleDrill(3)">
+          <div class="lesson-check" id="drill-check-3"></div>
+          <div class="lesson-body">
+            <div class="lesson-title">📞 Make real calls & log them</div>
+            <div class="lesson-meta">Practice → Call Log — minimum 10 dials</div>
+          </div>
+        </div>
+        <div class="lesson-item" id="drill-4" onclick="toggleDrill(4)" tabindex="0" role="checkbox" aria-checked="false" onkeydown="if(event.key==='Enter'||event.key===' ')toggleDrill(4)">
+          <div class="lesson-check" id="drill-check-4"></div>
+          <div class="lesson-body">
+            <div class="lesson-title">📊 Update your KPI numbers</div>
+            <div class="lesson-meta">KPIs tab — log today's dials, convos & sets</div>
+          </div>
+        </div>
+      </div>
+      <div id="drill-complete-msg" style="display:none;margin-top:var(--sp-2);padding:var(--sp-1) var(--sp-2);background:rgba(0,230,118,0.08);border-radius:var(--r-md);border-left:3px solid var(--accent-green);text-align:center;">
+        <div class="t-small text-green" style="font-weight:700;">🎉 Daily Drill Complete! You're building the habit.</div>
+      </div>
+    </div>
+
+    <!-- Weekly Challenge System -->
+    <div class="card mb-2" style="border-color:rgba(179,136,255,0.35);box-shadow:0 0 20px rgba(179,136,255,0.1);">
+      <div class="flex-between mb-2">
+        <div class="t-label" style="color:var(--accent-purple);">🏆 7-DAY STARTER CHALLENGE</div>
+        <span class="badge" style="background:rgba(179,136,255,0.12);color:var(--accent-purple);border:1px solid rgba(179,136,255,0.3);" id="challenge-badge">Day 1</span>
+      </div>
+      <p class="t-small text-muted mb-2">Your first week as a setter, structured. Complete each day in order to unlock the next.</p>
+      <div id="challenge-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <div id="challenge-complete-msg" style="display:none;margin-top:var(--sp-2);padding:var(--sp-2);background:rgba(179,136,255,0.08);border-radius:var(--r-md);border-left:3px solid var(--accent-purple);text-align:center;">
+        <div class="t-small" style="color:var(--accent-purple);font-weight:700;">🎓 Challenge Complete! You've survived your first week. Now repeat it — with more dials.</div>
+      </div>
+    </div>
+
+    <!-- What the App Can't Replace -->
+    <div class="card mb-2" style="border-color: rgba(255,183,77,0.35); box-shadow: 0 0 20px rgba(255,183,77,0.1);">
+      <div class="t-label mb-2" style="color:#ffb74d;">⚠️ WHAT THIS APP CAN'T REPLACE</div>
+      <div style="display:flex;flex-direction:column;gap:var(--sp-1);">
+        <div style="display:flex;align-items:flex-start;gap:var(--sp-1);padding:var(--sp-1);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid rgba(255,183,77,0.15)">
+          <span style="font-size:20px;flex-shrink:0;">📞</span>
+          <div>
+            <div class="t-small" style="font-weight:600;color:var(--text-primary);">Actual Reps on the Phone</div>
+            <div class="t-small text-muted">No training app substitutes for 20–50 real calls. Your first 100 calls will teach you more than any module.</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:var(--sp-1);padding:var(--sp-1);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid rgba(255,183,77,0.15)">
+          <span style="font-size:20px;flex-shrink:0;">🎙️</span>
+          <div>
+            <div class="t-small" style="font-weight:600;color:var(--text-primary);">Live Feedback from a Coach</div>
+            <div class="t-small text-muted">A senior setter listening to your calls and critiquing them in real time is irreplaceable early on.</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:var(--sp-1);padding:var(--sp-1);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid rgba(255,183,77,0.15)">
+          <span style="font-size:20px;flex-shrink:0;">🗂️</span>
+          <div>
+            <div class="t-small" style="font-weight:600;color:var(--text-primary);">A Real Prospect List</div>
+            <div class="t-small text-muted">The app teaches you what to say — you still need to source leads via LinkedIn, Apollo, or similar tools.</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:var(--sp-1);padding:var(--sp-1);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid rgba(255,183,77,0.15)">
+          <span style="font-size:20px;flex-shrink:0;">🖥️</span>
+          <div>
+            <div class="t-small" style="font-weight:600;color:var(--text-primary);">CRM Experience</div>
+            <div class="t-small text-muted">Real teams use HubSpot, GoHighLevel, or Close. This app simulates logging — hands-on CRM practice is separate.</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:var(--sp-1);padding:var(--sp-1);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid rgba(255,183,77,0.15)">
+          <span style="font-size:20px;flex-shrink:0;">🧬</span>
+          <div>
+            <div class="t-small" style="font-weight:600;color:var(--text-primary);">Industry-Specific Nuance</div>
+            <div class="t-small text-muted">If your client sells something technical, you must learn that product deeply — on top of these fundamentals.</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:var(--sp-2);padding:var(--sp-1) var(--sp-2);background:rgba(255,183,77,0.07);border-radius:var(--r-md);border-left:3px solid #ffb74d;">
+        <div class="t-small" style="color:#ffb74d;font-weight:600;font-style:italic;">"The app is your classroom. The phone is your gym. You need both."</div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="section-header">
+      <div class="section-title">Quick Actions</div>
+    </div>
+    <div class="flex gap-1 mb-2">
+      <button class="btn btn-primary" style="flex:1" onclick="navigateTo('practice');activePracticeTab('log')">📞 Log Call</button>
+      <button class="btn btn-secondary" style="flex:1" onclick="navigateTo('modules')">📚 Continue Learning</button>
+    </div>
+
+    <!-- Module Quick View -->
+    <div class="section-header">
+      <div class="section-title">Your Modules</div>
+    </div>
+    <div id="home-modules-list"></div>
+
+    <!-- Revenue Impact -->
+    <div class="card mb-2" style="border-color: rgba(179,136,255,0.3); box-shadow: 0 0 20px rgba(179,136,255,0.15);">
+      <div class="t-label mb-1" style="color:var(--accent-purple)">💰 REVENUE MATH</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-1); margin-bottom:var(--sp-1)">
+        <div class="stat-chip"><div class="stat-val" style="color:var(--accent-purple)">50</div><div class="stat-lbl">Dials/day</div></div>
+        <div class="stat-chip"><div class="stat-val" style="color:var(--accent-purple)">5%</div><div class="stat-lbl">Set Rate</div></div>
+        <div class="stat-chip"><div class="stat-val" style="color:var(--accent-gold)">2-3</div><div class="stat-lbl">Sets/Day</div></div>
+        <div class="stat-chip"><div class="stat-val" style="color:var(--accent-green)">20%</div><div class="stat-lbl">Close Rate</div></div>
+      </div>
+      <p class="t-small text-muted">At $2,000 deal size: <b class="text-primary">2 sets/day × 20 days × 20% = ~8 deals/month = $16,000 pipeline</b> you directly create.</p>
+    </div>
+  </main>
+
+  <!-- ===================== PAGE 2: MODULES ===================== -->
+  <main id="page-modules" class="page" role="main" aria-label="Learning Modules">
+    <div class="page-hero">
+      <div class="hero-eyebrow">📚 CURRICULUM</div>
+      <h1 class="hero-title">Learning Modules</h1>
+      <p class="hero-subtitle">6 core modules. Master each before moving to the next.</p>
+    </div>
+
+    <!-- Module 1: Foundations -->
+    <div class="module-card" id="mod1" onclick="openModule(1)" tabindex="0" role="button" aria-label="Module 1: Foundations">
+      <div class="module-card-top">
+        <div class="module-icon" style="background:rgba(0,229,255,0.12)">🏗️</div>
+        <div style="flex:1">
+          <div class="flex-between">
+            <div class="t-heading" style="font-size:var(--size-base)">1. Foundations</div>
+            <span class="badge badge-cyan" id="m1-badge">0%</span>
+          </div>
+          <div class="t-small text-muted">B2B outbound fundamentals & decision-maker psychology</div>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="m1-bar" style="width:0%"></div></div>
+    </div>
+
+    <!-- Module 2: Target Market -->
+    <div class="module-card" id="mod2" onclick="openModule(2)" tabindex="0" role="button" aria-label="Module 2: Target Market">
+      <div class="module-card-top">
+        <div class="module-icon" style="background:rgba(245,197,24,0.12)">🎯</div>
+        <div style="flex:1">
+          <div class="flex-between">
+            <div class="t-heading" style="font-size:var(--size-base)">2. Target Market</div>
+            <span class="badge badge-gold" id="m2-badge">0%</span>
+          </div>
+          <div class="t-small text-muted">Prospect research, founder mindset, GCC market</div>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="m2-bar" style="width:0%"></div></div>
+    </div>
+
+    <!-- Module 3: Outbound Skills Lab -->
+    <div class="module-card" id="mod3" onclick="openModule(3)" tabindex="0" role="button" aria-label="Module 3: Outbound Skills Lab">
+      <div class="module-card-top">
+        <div class="module-icon" style="background:rgba(0,230,118,0.12)">📞</div>
+        <div style="flex:1">
+          <div class="flex-between">
+            <div class="t-heading" style="font-size:var(--size-base)">3. Outbound Skills Lab</div>
+            <span class="badge badge-green" id="m3-badge">0%</span>
+          </div>
+          <div class="t-small text-muted">Scripts, objections, gatekeepers & call structure</div>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="m3-bar" style="width:0%;background:var(--accent-green)"></div></div>
+    </div>
+
+    <!-- Module 4: Qualification System -->
+    <div class="module-card" id="mod4" onclick="openModule(4)" tabindex="0" role="button" aria-label="Module 4: Qualification System">
+      <div class="module-card-top">
+        <div class="module-icon" style="background:rgba(179,136,255,0.12)">🔍</div>
+        <div style="flex:1">
+          <div class="flex-between">
+            <div class="t-heading" style="font-size:var(--size-base)">4. Qualification System</div>
+            <span class="badge" style="background:rgba(179,136,255,0.12);color:var(--accent-purple);border:1px solid rgba(179,136,255,0.3)" id="m4-badge">0%</span>
+          </div>
+          <div class="t-small text-muted">Budget, urgency, authority & disqualification</div>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="m4-bar" style="width:0%;background:var(--accent-purple)"></div></div>
+    </div>
+
+    <!-- Module 5: Performance & KPIs -->
+    <div class="module-card" id="mod5" onclick="openModule(5)" tabindex="0" role="button" aria-label="Module 5: Performance & KPIs">
+      <div class="module-card-top">
+        <div class="module-icon" style="background:rgba(255,82,82,0.12)">📊</div>
+        <div style="flex:1">
+          <div class="flex-between">
+            <div class="t-heading" style="font-size:var(--size-base)">5. Performance & KPIs</div>
+            <span class="badge badge-red" id="m5-badge">0%</span>
+          </div>
+          <div class="t-small text-muted">High-volume structure, pipeline math & closer handoff</div>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="m5-bar" style="width:0%;background:var(--accent-red)"></div></div>
+    </div>
+
+    <!-- Module 6: Growth Path -->
+    <div class="module-card" id="mod6" onclick="openModule(6)" tabindex="0" role="button" aria-label="Module 6: Growth Path">
+      <div class="module-card-top">
+        <div class="module-icon" style="background:rgba(245,197,24,0.12)">🚀</div>
+        <div style="flex:1">
+          <div class="flex-between">
+            <div class="t-heading" style="font-size:var(--size-base)">6. Growth Path</div>
+            <span class="badge badge-gold" id="m6-badge">0%</span>
+          </div>
+          <div class="t-small text-muted">Career ladder, closer transition & remote work mindset</div>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="m6-bar" style="width:0%;background:var(--accent-gold)"></div></div>
+    </div>
+
+    <!-- Module Detail Panels (hidden until opened) -->
+    <div id="module-detail" style="display:none;" class="animate-fade"></div>
+
+    <!-- ============ GLOSSARY ============ -->
+    <div id="glossary-section" style="margin-top:var(--sp-2);">
+      <div class="flex-between mb-2">
+        <div class="section-title">📖 Terminology Glossary</div>
+        <span class="badge badge-cyan">35 terms</span>
+      </div>
+      <div class="form-group" style="margin-bottom:var(--sp-1);">
+        <input class="form-input" type="search" id="glossary-search" placeholder="🔍 Search terms... e.g. ROAS, pipeline" oninput="filterGlossary()" aria-label="Search glossary">
+      </div>
+      <div id="glossary-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+  </main>
+
+  <!-- ===================== PAGE 3: PRACTICE ===================== -->
+  <main id="page-practice" class="page" role="main" aria-label="Practice Lab">
+    <div class="page-hero">
+      <div class="hero-eyebrow">🔬 SKILLS LAB</div>
+      <h1 class="hero-title">Practice Zone</h1>
+      <p class="hero-subtitle">Log calls, track objections, drill scenarios.</p>
+    </div>
+
+    <div class="practice-tabs" role="tablist" style="overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none;">
+      <button class="practice-tab active" id="ptab-log" onclick="activePracticeTab('log')" role="tab" aria-selected="true">Call Log</button>
+      <button class="practice-tab" id="ptab-obj" onclick="activePracticeTab('obj')" role="tab" aria-selected="false">Objections</button>
+      <button class="practice-tab" id="ptab-script" onclick="activePracticeTab('script')" role="tab" aria-selected="false">Scripts</button>
+      <button class="practice-tab" id="ptab-quiz" onclick="activePracticeTab('quiz')" role="tab" aria-selected="false">Scenarios</button>
+      <button class="practice-tab" id="ptab-roleplay" onclick="activePracticeTab('roleplay')" role="tab" aria-selected="false" style="white-space:nowrap;">🎭 Role-Play</button>
+      <button class="practice-tab" id="ptab-debrief" onclick="activePracticeTab('debrief')" role="tab" aria-selected="false" style="white-space:nowrap;">📝 Debrief</button>
+    </div>
+
+    <!-- ---- Call Log Tab ---- -->
+    <div class="practice-panel active" id="ppanel-log" role="tabpanel">
+      <div class="card mb-2">
+        <div class="t-heading mb-2">Log a Call</div>
+        <div class="form-group">
+          <label class="form-label" for="call-prospect">Prospect / Company</label>
+          <input class="form-input" type="text" id="call-prospect" placeholder="e.g. Prestige Gym, Dubai">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="call-outcome">Outcome</label>
+          <div class="form-select-wrap">
+            <select class="form-select" id="call-outcome">
+              <option value="set">✅ Appointment Set</option>
+              <option value="callback">🔄 Callback Scheduled</option>
+              <option value="no">❌ Not Interested</option>
+              <option value="vm">📱 Voicemail Left</option>
+              <option value="noanswer">📵 No Answer</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="call-notes">Notes / Objection Heard</label>
+          <input class="form-input" type="text" id="call-notes" placeholder="e.g. Said budget is tight Q1">
+        </div>
+        <button class="btn btn-primary btn-full" onclick="logCall()">+ Log Call</button>
+      </div>
+
+      <!-- Call Log Grid -->
+      <div class="t-label mb-1">RECENT CALLS</div>
+      <div id="call-log-container">
+        <div class="log-grid" id="call-log-grid">
+          <div class="log-grid-header">Prospect</div>
+          <div class="log-grid-header">Time</div>
+          <div class="log-grid-header">Outcome</div>
+          <div class="log-grid-header">Notes</div>
+          <div class="log-grid-header">Del</div>
+          <div class="log-grid-cell text-muted" style="grid-column: span 5; font-style:italic;">No calls logged yet. Log your first call above.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---- Objections Tab ---- -->
+    <div class="practice-panel" id="ppanel-obj" role="tabpanel">
+      <div class="t-label mb-2">OBJECTION HANDLING DRILLS</div>
+
+      <div class="expand-section">
+        <button class="expand-trigger" onclick="toggleExpand(this)" aria-expanded="false">
+          <span>💬 "We're not interested"</span><span class="chevron">▾</span>
+        </button>
+        <div class="expand-content">
+          <div class="t-small text-muted mb-1">This is a <b>reflex objection</b>, not a real one. They haven't even heard you yet.</div>
+          <div class="script-block">
+            <span class="script-label">✅ Reframe Response</span>
+            "I totally get that — most people I speak with say the same thing before they hear what I have to say. Genuinely takes 45 seconds. What I've found is that [PAIN POINT] is something gym owners like yourself are quietly dealing with — does that resonate at all?"
+          </div>
+          <ul class="checklist mt-1">
+            <li><b>Acknowledge</b> their response without arguing</li>
+            <li><b>Bridge</b> to their pain point immediately</li>
+            <li><b>Ask a question</b> — transfer control back to them</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="expand-section">
+        <button class="expand-trigger" onclick="toggleExpand(this)" aria-expanded="false">
+          <span>💬 "Send me an email"</span><span class="chevron">▾</span>
+        </button>
+        <div class="expand-content">
+          <div class="t-small text-muted mb-1">This is a <b>brush-off</b>. Email goes to zero. Don't accept it passively.</div>
+          <div class="script-block">
+            <span class="script-label">✅ Pattern Interrupt</span>
+            "I can absolutely do that — and I will. Out of curiosity, when you get an email from someone you've never spoken to, what happens to it? [Pause]. Exactly. That's why I wanted to call first. What I have takes about 2 minutes — worth it?"
+          </div>
+          <ul class="checklist mt-1">
+            <li><b>Agree first</b>, then interrupt the pattern</li>
+            <li><b>Use their own logic</b> against the deflection</li>
+            <li><b>Offer the call</b> as the solution</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="expand-section">
+        <button class="expand-trigger" onclick="toggleExpand(this)" aria-expanded="false">
+          <span>💬 "We don't have budget"</span><span class="chevron">▾</span>
+        </button>
+        <div class="expand-content">
+          <div class="t-small text-muted mb-1">Budget objections often mask a <b>trust or priority issue</b>, not a real financial block.</div>
+          <div class="script-block">
+            <span class="script-label">✅ Uncover Truth</span>
+            "I hear you — and I'm not here to pitch anything today. The conversation I want to have is around [OUTCOME]. If that conversation revealed a path to [RESULT], would budget become something you'd explore? Even hypothetically?"
+          </div>
+          <ul class="checklist mt-1">
+            <li><b>Remove sales pressure</b> from the conversation</li>
+            <li><b>Attach to outcome</b>, not the product</li>
+            <li><b>Use hypothetical</b> to test real interest</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="expand-section">
+        <button class="expand-trigger" onclick="toggleExpand(this)" aria-expanded="false">
+          <span>💬 "Call me back next month"</span><span class="chevron">▾</span>
+        </button>
+        <div class="expand-content">
+          <div class="t-small text-muted mb-1">This is a <b>soft no disguised as a maybe</b>. Lock them in or disqualify.</div>
+          <div class="script-block">
+            <span class="script-label">✅ Urgency Test</span>
+            "Of course — I want to respect your time. Help me understand: is next month better because of a specific event, or is it more that now just isn't the right moment to have a 15-minute call? I ask because if it's the latter, I'd rather find 15 minutes this week."
+          </div>
+          <ul class="checklist mt-1">
+            <li><b>Diagnose</b> the real reason before accepting</li>
+            <li>If stalling, offer a <b>specific short window</b></li>
+            <li>If truly unavailable, <b>set a hard callback date</b></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="expand-section">
+        <button class="expand-trigger" onclick="toggleExpand(this)" aria-expanded="false">
+          <span>💬 Gatekeeper: "What's this about?"</span><span class="chevron">▾</span>
+        </button>
+        <div class="expand-content">
+          <div class="t-small text-muted mb-1">Gatekeepers are <b>decision influencers</b>. Never lie — be confident and vague.</div>
+          <div class="script-block">
+            <span class="script-label">✅ Gatekeeper Response</span>
+            "I was hoping to speak with [NAME] directly about something relevant to their growth strategy — it's a brief call. Is [NAME] available?"
+          </div>
+          <ul class="checklist mt-1">
+            <li>Never say <b>"I'm selling something"</b></li>
+            <li>Use the <b>decision-maker's name</b> if you have it</li>
+            <li>Project confidence — gatekeepers screen uncertainty</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Objection Tracker -->
+      <hr class="divider">
+      <div class="t-label mb-1">OBJECTION TRACKER</div>
+      <div class="card mb-2">
+        <div class="form-group">
+          <label class="form-label" for="obj-type">Objection Type</label>
+          <div class="form-select-wrap">
+            <select class="form-select" id="obj-type">
+              <option>Not interested</option>
+              <option>Send email</option>
+              <option>No budget</option>
+              <option>Call back later</option>
+              <option>Gatekeeper block</option>
+              <option>Already using a competitor</option>
+              <option>Too busy</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="obj-handled">How did you handle it?</label>
+          <input class="form-input" type="text" id="obj-handled" placeholder="My response was...">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="obj-result">Result</label>
+          <div class="form-select-wrap">
+            <select class="form-select" id="obj-result">
+              <option>Overcame — continued conversation</option>
+              <option>Partially overcome — got callback</option>
+              <option>Did not overcome</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-full" onclick="logObjection()">Track Objection</button>
+      </div>
+      <div id="obj-log-display"></div>
+    </div>
+
+    <!-- ---- Scripts Tab ---- -->
+    <div class="practice-panel" id="ppanel-script" role="tabpanel">
+      <div class="t-label mb-2">CALL FRAMEWORKS</div>
+
+      <div class="card mb-2">
+        <div class="t-heading mb-2">📞 Call Structure: OPEN-HOOK-QUALIFY-CLOSE</div>
+        <div style="display:flex;flex-direction:column;gap:var(--sp-1)">
+          <div class="framework-item" style="text-align:left; display:block; padding:var(--sp-2)">
+            <span style="color:var(--accent-primary);font-family:var(--font-display);font-weight:700;font-size:var(--size-base)">1. OPEN</span>
+            <div class="t-small text-muted mt-1">Name + company + one-line pattern interrupt. <b class="text-primary">First 5 seconds determine everything.</b></div>
+            <div class="script-block" style="margin-top:var(--sp-1)">
+              <span class="script-label">Script</span>
+              "Hi [NAME], this is [YOUR NAME] calling from [COMPANY] — I'll be upfront, this is a cold call, but I promise it'll be worth 60 seconds of your time."
+            </div>
+          </div>
+          <div class="framework-item" style="text-align:left; display:block; padding:var(--sp-2)">
+            <span style="color:var(--accent-gold);font-family:var(--font-display);font-weight:700;font-size:var(--size-base)">2. HOOK</span>
+            <div class="t-small text-muted mt-1">Pain statement. <b class="text-primary">Make them feel seen.</b></div>
+            <div class="script-block" style="margin-top:var(--sp-1)">
+              <span class="script-label">Script</span>
+              "We work with gym owners and wellness brands who are generating leads online but struggling to convert them into paying clients consistently. Does that sound familiar?"
+            </div>
+          </div>
+          <div class="framework-item" style="text-align:left; display:block; padding:var(--sp-2)">
+            <span style="color:var(--accent-purple);font-family:var(--font-display);font-weight:700;font-size:var(--size-base)">3. QUALIFY</span>
+            <div class="t-small text-muted mt-1">3 key questions: pain, urgency, authority. <b class="text-primary">Listen 70%, talk 30%.</b></div>
+            <div class="script-block" style="margin-top:var(--sp-1)">
+              <span class="script-label">Script</span>
+              "Quick question — are you the person who oversees client acquisition strategy? … And if we found a way to book 5–10 more qualified consultations per month, is that something you'd want to explore?"
+            </div>
+          </div>
+          <div class="framework-item" style="text-align:left; display:block; padding:var(--sp-2)">
+            <span style="color:var(--accent-green);font-family:var(--font-display);font-weight:700;font-size:var(--size-base)">4. CLOSE</span>
+            <div class="t-small text-muted mt-1">One ask. Book the calendar slot. <b class="text-primary">Don't over-explain.</b></div>
+            <div class="script-block" style="margin-top:var(--sp-1)">
+              <span class="script-label">Script</span>
+              "Perfect. My director [NAME] does a focused 20-minute discovery call — no pitch, just strategy. I've got Tuesday at 3pm or Wednesday at 11am UAE time. Which works better for you?"
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-2">
+        <div class="t-heading mb-2">⚡ Tone & Delivery Tips</div>
+        <ul class="checklist">
+          <li><b>Pace:</b> Slower than you think. Calm confidence signals authority.</li>
+          <li><b>Energy:</b> Slightly elevated — not fake, not flat. Match then lead.</li>
+          <li><b>Silence:</b> After asking a question, shut up. Count to 3 internally.</li>
+          <li><b>Smile:</b> It literally changes your vocal tone. Prospects feel it.</li>
+          <li><b>Stand up:</b> Physical posture changes mental state and voice projection.</li>
+          <li><b>Mirror:</b> Match their pace and vocabulary subtly. Creates rapport fast.</li>
+        </ul>
+      </div>
+
+      <div class="card mb-2">
+        <div class="t-heading mb-2">🧠 Rejection Recovery Protocol</div>
+        <ul class="checklist">
+          <li>A "no" is a data point, not a judgment. <b>Log it and move on.</b></li>
+          <li>Every call that doesn't convert teaches you something. <b>Ask: what could I have done differently?</b></li>
+          <li>Reset between calls. <b>60-second walk, deep breath, new call = fresh start.</b></li>
+          <li>High volume creates immunity. <b>At 40+ dials/day, rejection stops stinging.</b></li>
+          <li>Track your best hours. <b>Energy compounds. Dial when you're sharpest.</b></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ---- Quiz/Scenarios Tab ---- -->
+    <div class="practice-panel" id="ppanel-quiz" role="tabpanel">
+      <div class="t-label mb-2">SCENARIO SIMULATIONS</div>
+      <div id="quiz-container"></div>
+    </div>
+
+    <!-- ---- Role-Play Simulator Tab ---- -->
+    <div class="practice-panel" id="ppanel-roleplay" role="tabpanel">
+      <div class="t-label mb-1">INTERACTIVE ROLE-PLAY</div>
+      <p class="t-small text-muted mb-2">Pick a prospect type and simulate a real cold call. The call branches based on your responses — just like reality.</p>
+
+      <!-- Prospect picker -->
+      <div id="rp-picker">
+        <div class="form-group">
+          <label class="form-label" for="rp-prospect-type">Choose Prospect Type</label>
+          <div class="form-select-wrap">
+            <select class="form-select" id="rp-prospect-type">
+              <option value="gym">🏋️ Gym Owner (Dubai)</option>
+              <option value="ecom">🛒 E-commerce Founder</option>
+              <option value="wellness">🌿 Wellness Brand (GCC)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="rp-difficulty">Difficulty Level</label>
+          <div class="form-select-wrap">
+            <select class="form-select" id="rp-difficulty">
+              <option value="easy">🟢 Beginner — Prospect is warm & open</option>
+              <option value="medium">🟡 Intermediate — Some resistance</option>
+              <option value="hard">🔴 Advanced — Cold & skeptical</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="startRolePlay()">▶ Start Call Simulation</button>
+      </div>
+
+      <!-- Role-play conversation area -->
+      <div id="rp-session" style="display:none;">
+        <div class="flex-between mb-2">
+          <div>
+            <div class="t-small" style="font-weight:600;color:var(--accent-primary)" id="rp-title">Call in Progress</div>
+            <div class="t-small text-muted" id="rp-subtitle">Listen, then choose your response</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="endRolePlay()">✕ End Call</button>
+        </div>
+
+        <!-- Conversation feed -->
+        <div id="rp-feed" style="display:flex;flex-direction:column;gap:var(--sp-1);margin-bottom:var(--sp-2);max-height:320px;overflow-y:auto;padding:2px;"></div>
+
+        <!-- Response choices -->
+        <div id="rp-choices" style="display:flex;flex-direction:column;gap:var(--sp-1);"></div>
+
+        <!-- Outcome panel -->
+        <div id="rp-outcome" style="display:none;"></div>
+      </div>
+    </div>
+
+    <!-- ---- Debrief Tab ---- -->
+    <div class="practice-panel" id="ppanel-debrief" role="tabpanel">
+      <div class="t-label mb-1">📝 POST-CALL DEBRIEF TEMPLATE</div>
+      <p class="t-small text-muted mb-2">Fill this in after every real dial session. Turns every call block into a structured learning moment.</p>
+
+      <div class="card mb-2">
+        <div class="form-group">
+          <label class="form-label" for="db-date">Date & Session Label</label>
+          <input class="form-input" type="text" id="db-date" placeholder="e.g. Mon 22 Feb — Morning Block">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="db-dials">Dials made this session</label>
+          <input class="form-input" type="number" id="db-dials" placeholder="e.g. 32" min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="db-outcome">Best outcome of the session</label>
+          <div class="form-select-wrap">
+            <select class="form-select" id="db-outcome">
+              <option value="set">✅ Booked an appointment</option>
+              <option value="hotlead">🔥 Found a very interested lead</option>
+              <option value="callback">🔄 Solid callback scheduled</option>
+              <option value="learning">📖 No set, but learned something valuable</option>
+              <option value="tough">💪 Tough session — pushed through anyway</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="db-went-well">What went well?</label>
+          <textarea class="form-input" id="db-went-well" rows="2" placeholder="e.g. My opening hook landed well. Stayed calm during pushback." style="resize:vertical;min-height:72px;"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="db-objection">Main objection you heard</label>
+          <input class="form-input" type="text" id="db-objection" placeholder="e.g. 'We already work with an agency'">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="db-handled">How did you handle it?</label>
+          <textarea class="form-input" id="db-handled" rows="2" placeholder="e.g. I asked what results they were getting — conversation opened up." style="resize:vertical;min-height:72px;"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="db-different">What would you do differently next time?</label>
+          <textarea class="form-input" id="db-different" rows="2" placeholder="e.g. Close faster — I over-explained before asking for the meeting." style="resize:vertical;min-height:72px;"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="db-confidence">Confidence level this session (1–10)</label>
+          <div style="display:flex;align-items:center;gap:var(--sp-2);">
+            <input type="range" id="db-confidence" min="1" max="10" value="5"
+              style="flex:1;accent-color:var(--accent-primary);height:6px;cursor:pointer;"
+              oninput="document.getElementById('db-conf-val').textContent=this.value">
+            <span id="db-conf-val" style="font-family:var(--font-display);font-size:var(--size-lg);font-weight:800;color:var(--accent-primary);min-width:28px;text-align:center;">5</span>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="saveDebrief()">💾 Save Debrief Entry</button>
+      </div>
+
+      <div class="t-label mb-1">DEBRIEF HISTORY</div>
+      <div id="debrief-history"></div>
+    </div>
+  </main>
+
+  <!-- ===================== PAGE 4: KPIs ===================== -->
+  <main id="page-kpis" class="page" role="main" aria-label="KPI Tracker">
+    <div class="page-hero">
+      <div class="hero-eyebrow">📊 PERFORMANCE</div>
+      <h1 class="hero-title">KPI Dashboard</h1>
+      <p class="hero-subtitle">Track your numbers daily. What gets measured, gets improved.</p>
+    </div>
+
+    <!-- Daily KPI Inputs -->
+    <div class="t-label mb-1">DAILY TARGETS (Editable)</div>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-card-label">Dials / Day</div>
+        <input class="kpi-card-input" type="number" id="kpi-dials" placeholder="50" min="0" oninput="saveKPIs()">
+        <div class="kpi-card-sub">Target: 50+</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-card-label">Conversations</div>
+        <input class="kpi-card-input" type="number" id="kpi-convos" placeholder="12" min="0" oninput="saveKPIs()">
+        <div class="kpi-card-sub">Target: 12–15</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-card-label">Appointments Set</div>
+        <input class="kpi-card-input" type="number" id="kpi-sets" placeholder="2" min="0" oninput="saveKPIs()">
+        <div class="kpi-card-sub">Target: 2–3/day</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-card-label">Shows / Week</div>
+        <input class="kpi-card-input" type="number" id="kpi-shows" placeholder="8" min="0" oninput="saveKPIs()">
+        <div class="kpi-card-sub">Target: 8–10/wk</div>
+      </div>
+    </div>
+
+    <!-- Conversion Rates -->
+    <div class="card card-accent mb-2">
+      <div class="t-label mb-2">LIVE CONVERSION METRICS</div>
+      <div class="flex-between mb-1">
+        <span class="t-small text-muted">Dial → Conversation Rate</span>
+        <span class="t-small text-accent font-bold" id="rate-dc">–</span>
+      </div>
+      <div class="progress-bar mb-2"><div class="progress-fill" id="rbar-dc" style="width:0%"></div></div>
+      <div class="flex-between mb-1">
+        <span class="t-small text-muted">Conversation → Set Rate</span>
+        <span class="t-small text-accent" id="rate-cs">–</span>
+      </div>
+      <div class="progress-bar mb-2"><div class="progress-fill" id="rbar-cs" style="width:0%"></div></div>
+      <div class="flex-between mb-1">
+        <span class="t-small text-muted">Set → Show Rate</span>
+        <span class="t-small text-gold" id="rate-ss">–</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="rbar-ss" style="width:0%; background:var(--accent-gold)"></div></div>
+    </div>
+
+    <!-- Weekly Pipeline -->
+    <div class="t-label mb-1">WEEKLY BOOKING GOALS</div>
+    <div class="card card-gold mb-2">
+      <div class="form-group">
+        <label class="form-label" for="kpi-weekly-target">Weekly Appointment Target</label>
+        <input class="form-input" type="number" id="kpi-weekly-target" placeholder="10" min="0" oninput="saveKPIs()">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="kpi-weekly-actual">Appointments Set This Week</label>
+        <input class="form-input" type="number" id="kpi-weekly-actual" placeholder="0" min="0" oninput="updateWeeklyProgress()">
+      </div>
+      <div class="flex-between mb-1">
+        <span class="t-small text-muted">Weekly Progress</span>
+        <span class="t-small text-gold" id="weekly-pct-label">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="kpi-weekly-bar" style="width:0%;background:linear-gradient(90deg,var(--accent-gold),#ff9800)"></div>
+      </div>
+    </div>
+
+    <!-- Pipeline Math -->
+    <div class="card mb-2">
+      <div class="t-heading mb-2">💰 Pipeline Math Calculator</div>
+      <div class="form-group">
+        <label class="form-label" for="kpi-deal-size">Avg Deal Size (USD)</label>
+        <input class="form-input" type="number" id="kpi-deal-size" placeholder="2000" min="0" oninput="calcPipeline()">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="kpi-close-rate">Closer's Close Rate (%)</label>
+        <input class="form-input" type="number" id="kpi-close-rate" placeholder="20" min="0" max="100" oninput="calcPipeline()">
+      </div>
+      <div class="card" style="background:var(--bg-elevated); border:none; margin-top:var(--sp-1)">
+        <div class="flex-between mb-1">
+          <span class="t-small text-muted">Projected Deals/Month</span>
+          <span class="t-small text-green font-bold" id="calc-deals">–</span>
+        </div>
+        <div class="flex-between">
+          <span class="t-small text-muted">Pipeline Value Generated</span>
+          <span class="t-heading text-gold" id="calc-pipeline">–</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Closer Handoff Framework -->
+    <div class="card mb-2">
+      <div class="t-heading mb-2">🤝 Closer Handoff Framework</div>
+      <ul class="checklist">
+        <li><b>Qualified only:</b> Never book someone without verifying budget + authority</li>
+        <li><b>Full context note:</b> Company name, pain point heard, what was promised in call</li>
+        <li><b>Calendar confirmation:</b> Send link, confirm email. No ghosting allowed.</li>
+        <li><b>Warm intro message:</b> Text/WhatsApp the prospect 1hr before meeting</li>
+        <li><b>Debrief loop:</b> Get feedback from closer after each call — improve set quality</li>
+      </ul>
+    </div>
+
+    <!-- Weekly Review -->
+    <div class="t-label mb-1">WEEKLY REFLECTION</div>
+    <div class="card mb-2">
+      <div class="form-group">
+        <label class="form-label" for="review-wins">This Week's Wins</label>
+        <textarea class="form-input" id="review-wins" rows="3" placeholder="What went well? What objections did I handle better?" style="resize:vertical; min-height:80px"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="review-improve">What to Improve</label>
+        <textarea class="form-input" id="review-improve" rows="3" placeholder="What will I do differently next week?" style="resize:vertical; min-height:80px"></textarea>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="saveReview()">Save Weekly Review</button>
+    </div>
+  </main>
+
+  <!-- ===================== PAGE 5: PROFILE ===================== -->
+  <main id="page-profile" class="page" role="main" aria-label="Profile & Growth Path">
+    <div class="page-hero">
+      <div class="hero-eyebrow">👤 PROFILE</div>
+      <h1 class="hero-title">Your Journey</h1>
+    </div>
+
+    <div class="card mb-2">
+      <div class="profile-avatar" id="profile-avatar">🎯</div>
+      <div style="text-align:center; margin-bottom:var(--sp-2)">
+        <div class="t-heading" id="profile-name">Sales Rep</div>
+        <div class="t-small text-muted" id="profile-level">Level: Beginner Setter</div>
+        <div class="badge badge-cyan mt-1" id="profile-rank">Rank: Dialer</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="prof-name">Your Name</label>
+        <input class="form-input" type="text" id="prof-name" placeholder="Enter your name" oninput="updateProfile()">
+      </div>
+    </div>
+
+    <!-- Achievements -->
+    <div class="t-label mb-1">ACHIEVEMENTS</div>
+    <div class="card mb-2">
+      <div class="achievement-grid" id="achievement-grid">
+        <div class="achievement-item" id="ach-first-call">
+          <span class="ach-icon">📞</span><div class="ach-name">First Call</div>
+        </div>
+        <div class="achievement-item" id="ach-first-set">
+          <span class="ach-icon">🎯</span><div class="ach-name">First Set</div>
+        </div>
+        <div class="achievement-item" id="ach-10-calls">
+          <span class="ach-icon">🔥</span><div class="ach-name">10 Calls</div>
+        </div>
+        <div class="achievement-item" id="ach-5-sets">
+          <span class="ach-icon">⭐</span><div class="ach-name">5 Sets</div>
+        </div>
+        <div class="achievement-item" id="ach-module1">
+          <span class="ach-icon">🏗️</span><div class="ach-name">Foundations</div>
+        </div>
+        <div class="achievement-item" id="ach-streak3">
+          <span class="ach-icon">📅</span><div class="ach-name">3-Day Streak</div>
+        </div>
+        <div class="achievement-item" id="ach-all-modules">
+          <span class="ach-icon">🎓</span><div class="ach-name">Graduate</div>
+        </div>
+        <div class="achievement-item" id="ach-50-calls">
+          <span class="ach-icon">💪</span><div class="ach-name">50 Calls</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Growth Path -->
+    <div class="t-label mb-1">CAREER LADDER</div>
+    <div class="card mb-2">
+      <div style="display:flex; flex-direction:column; gap:var(--sp-1)">
+        <div class="flex gap-2" style="padding:var(--sp-1); background:rgba(0,229,255,0.08); border-radius:var(--r-md); border:1px solid var(--border-active)">
+          <div style="font-size:24px">📞</div>
+          <div>
+            <div class="t-small" style="font-weight:600;color:var(--accent-primary)">Level 1: Appointment Setter</div>
+            <div class="t-small text-muted">50 dials/day, 2-3 sets/day. Master qualification. Earn base + per-set bonus.</div>
+          </div>
+        </div>
+        <div class="flex gap-2" style="padding:var(--sp-1); background:var(--bg-elevated); border-radius:var(--r-md); border:1px solid var(--border-subtle)">
+          <div style="font-size:24px">🔥</div>
+          <div>
+            <div class="t-small" style="font-weight:600;color:var(--accent-gold)">Level 2: Senior Setter</div>
+            <div class="t-small text-muted">Consistent 3+ sets/day. Train new setters. Earn higher per-set rate + show bonus.</div>
+          </div>
+        </div>
+        <div class="flex gap-2" style="padding:var(--sp-1); background:var(--bg-elevated); border-radius:var(--r-md); border:1px solid var(--border-subtle)">
+          <div style="font-size:24px">💰</div>
+          <div>
+            <div class="t-small" style="font-weight:600;color:var(--accent-purple)">Level 3: Junior Closer</div>
+            <div class="t-small text-muted">Shadow closers, handle warm leads. Commission-based. 3-6 months setter experience.</div>
+          </div>
+        </div>
+        <div class="flex gap-2" style="padding:var(--sp-1); background:var(--bg-elevated); border-radius:var(--r-md); border:1px solid var(--border-subtle)">
+          <div style="font-size:24px">🚀</div>
+          <div>
+            <div class="t-small" style="font-weight:600;color:var(--accent-green)">Level 4: Full Closer</div>
+            <div class="t-small text-muted">Own full pipeline. 10-20% commission. $5k–$15k+/month potential remotely from UAE.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Remote Work / UAE Context -->
+    <div class="card card-gold mb-2">
+      <div class="t-label text-gold mb-1">🌍 UAE REMOTE SETTER GUIDE</div>
+      <ul class="checklist">
+        <li><b>Primary target timezones:</b> Gulf (GST/AST), UK (GMT+0), EU (CET)</li>
+        <li><b>Peak dial hours:</b> 9–11am and 2–5pm in prospect's timezone</li>
+        <li><b>UAE to UK:</b> +3hrs ahead — morning UAE = early morning UK</li>
+        <li><b>Cultural awareness:</b> Gulf prospects value relationship first, pitch second</li>
+        <li><b>Arabic market:</b> WhatsApp is primary business communication. Use it for follow-ups.</li>
+        <li><b>Ramadan period:</b> Business hours shift. Calls after Iftar are more effective.</li>
+      </ul>
+    </div>
+
+    <!-- Mindset -->
+    <div class="card mb-2">
+      <div class="t-label mb-1">🧠 PERFORMANCE MINDSET</div>
+      <ul class="checklist">
+        <li><b>Identity shift:</b> You are a <em>strategic revenue generator</em>, not a telemarketer.</li>
+        <li><b>Process over outcome:</b> Control the inputs (dials, quality). Outcomes follow.</li>
+        <li><b>Urgency is internal:</b> Every day without dialing is revenue left on the table.</li>
+        <li><b>Skill compounds:</b> Your 100th call is dramatically better than your first.</li>
+        <li><b>Commission mindset:</b> Think like an owner. You earn what you produce.</li>
+      </ul>
+    </div>
+
+    <!-- Tools & Resources Directory -->
+    <div class="t-label mb-1" style="color:var(--accent-primary);">🛠️ TOOLS & RESOURCES DIRECTORY</div>
+    <div class="card mb-2">
+      <p class="t-small text-muted mb-2">Every tool a beginner setter needs — organized by category. Start free where possible.</p>
+
+      <!-- Lead Generation -->
+      <div class="t-label mb-1" style="color:var(--accent-gold);font-size:10px;">LEAD GENERATION</div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:var(--sp-2);">
+        <div style="padding:var(--sp-1) var(--sp-2);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid var(--border-subtle);">
+          <div class="flex-between mb-1"><span class="t-small" style="font-weight:600;color:var(--text-primary);">Apollo.io</span><span class="badge badge-green" style="font-size:10px;">Free tier</span></div>
+          <div class="t-small text-muted">Find B2B contact emails, phone numbers, and company data. Best starting point for cold outreach lists.</div>
+        </div>
+        <div style="padding:var(--sp-1) var(--sp-2);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid var(--border-subtle);">
+          <div class="flex-between mb-1"><span class="t-small" style="font-weight:600;color:var(--text-primary);">LinkedIn Sales Navigator</span><span class="badge badge-gold" style="font-size:10px;">Paid</span></div>
+          <div class="t-small text-muted">Advanced prospect filtering by role, company size, industry. The gold standard for B2B prospecting at scale.</div>
+        </div>
+        <div style="padding:var(--sp-1) var(--sp-2);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid var(--border-subtle);">
+          <div class="flex-between mb-1"><span class="t-small" style="font-weight:600;color:var(--text-primary);">Hunter.io</span><span class="badge badge-green" style="font-size:10px;">Free tier</span></div>
+          <div class="t-small text-muted">Find and verify email addresses from any company domain. Useful for outbound email sequences.</div>
+        </div>
+        <div style="padding:var(--sp-1) var(--sp-2);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid var(--border-subtle);">
+          <div class="flex-between mb-1"><span class="t-small" style="font-weight:600;color:var(--text-primary);">LinkedIn (Free)</span><span class="badge badge-green" style="font-size:10px;">Free</span></div>
+          <div class="t-small text-muted">Research decision-makers, their role, company growth signals, and recent posts. Always research before calling.</div>
+        </div>
+      </div>
+
+      <!-- CRM Tools -->
+      <div class="t-label mb-1" style="color:var(--accent-purple);font-size:10px;">CRM TOOLS</div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:var(--sp-2);">
+        <div style="padding:var(--sp-1) var(--sp-2);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid var(--border-subtle);">
+          <div class="flex-between mb-1"><span class="t-small" style="font-weight:600;color:var(--text-primary);">HubSpot CRM</span><span class="badge badge-green" style="font-size:10px;">Free tier</span></div>
+          <div class="t-small text-muted">Best free CRM to learn on. Track contacts, log calls, manage pipeline. Most teams expect you to know this.</div>
+        </div>
+        <div style="padding:var(--sp-1) var(--sp-2);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid var(--border-subtle);">
+          <div class="flex-between mb-1"><span class="t-small" style="font-weight:600;color:var(--text-primary);">GoHighLevel (GHL)</span><span class="badge badge-gold" style="font-size:10px;">Paid</span></div>
+          <div class="t-small text-muted">The most common CRM used by remote sales teams and agencies. Learn this and you'll be hireable fast.</div>
+        </div>
+        <div style="padding:var(--sp-1) var(--sp-2);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid var(--border-subtle);">
+          <div class="flex-between mb-1"><span class="t-small" style="font-weight:600;color:var(--text-primary);">Close.com</span><span class="badge badge-gold" style="font-size:10px;">Paid</span></div>
+          <div class="t-small text-muted">CRM built specifically for outbound sales. Has built-in calling, SMS, and email — popular with remote sales teams.</div>
+        </div>
+      </div>
+
+      <!-- Communication -->
+      <div class="t-label mb-1" style="color:var(--accent-primary);font-size:10px;">COMMUNICATION & OUTREACH</div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:var(--sp-2);">
+        <div style="padding:var(--sp-1) var(--sp-2);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid var(--border-subtle);">
+          <div class="flex-between mb-1"><span class="t-small" style="font-weight:600;color:var(--text-primary);">WhatsApp Business</span><span class="badge badge-green" style="font-size:10px;">Free</span></div>
+          <div class="t-small text-muted">Essential for GCC market follow-ups. Set up a business profile. Use for appointment confirmations and reminders.</div>
+        </div>
+        <div style="padding:var(--sp-1) var(--sp-2);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid var(--border-subtle);">
+          <div class="flex-between mb-1"><span class="t-small" style="font-weight:600;color:var(--text-primary);">Calendly</span><span class="badge badge-green" style="font-size:10px;">Free tier</span></div>
+          <div class="t-small text-muted">Shareable booking links. Send to prospects after they agree to a call — removes friction from scheduling.</div>
+        </div>
+        <div style="padding:var(--sp-1) var(--sp-2);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid var(--border-subtle);">
+          <div class="flex-between mb-1"><span class="t-small" style="font-weight:600;color:var(--text-primary);">Skype / Google Voice</span><span class="badge badge-green" style="font-size:10px;">Free / Low cost</span></div>
+          <div class="t-small text-muted">Make international calls cheaply while starting out. Get a local number for target markets if your team doesn't provide one.</div>
+        </div>
+      </div>
+
+      <!-- Learning -->
+      <div class="t-label mb-1" style="color:var(--accent-green);font-size:10px;">LEARNING & DEVELOPMENT</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div style="padding:var(--sp-1) var(--sp-2);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid var(--border-subtle);">
+          <div class="flex-between mb-1"><span class="t-small" style="font-weight:600;color:var(--text-primary);">YouTube — Sales Content</span><span class="badge badge-green" style="font-size:10px;">Free</span></div>
+          <div class="t-small text-muted">Search: "cold call recordings 2024", "Jeremy Miner objection handling", "Alex Hormozi sales". Watch real calls daily.</div>
+        </div>
+        <div style="padding:var(--sp-1) var(--sp-2);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid var(--border-subtle);">
+          <div class="flex-between mb-1"><span class="t-small" style="font-weight:600;color:var(--text-primary);">Reddit r/sales</span><span class="badge badge-green" style="font-size:10px;">Free</span></div>
+          <div class="t-small text-muted">Real setters and closers sharing scripts, objection advice, and career stories. One of the best free communities.</div>
+        </div>
+        <div style="padding:var(--sp-1) var(--sp-2);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid var(--border-subtle);">
+          <div class="flex-between mb-1"><span class="t-small" style="font-weight:600;color:var(--text-primary);">Book: Fanatical Prospecting</span><span class="badge badge-gold" style="font-size:10px;">~$15</span></div>
+          <div class="t-small text-muted">By Jeb Blount. The best book on outbound mindset and volume-based prospecting. Read it in your first month.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Know Your Limits — Profile -->
+    <div class="t-label mb-1" style="color:#ffb74d;">⚠️ KNOW YOUR LIMITS</div>
+    <div class="card mb-2" style="border-color:rgba(255,183,77,0.3);box-shadow:0 0 16px rgba(255,183,77,0.08);">
+      <p class="t-small text-muted mb-2">This app builds your framework. These five things you must pursue outside it:</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-1);margin-bottom:var(--sp-2);">
+        <div style="padding:var(--sp-1);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid rgba(255,183,77,0.15);text-align:center;">
+          <div style="font-size:22px;margin-bottom:4px;">📞</div>
+          <div class="t-small" style="font-weight:600;color:var(--text-primary);">Real Calls</div>
+          <div style="font-size:var(--size-xs);color:var(--text-muted);margin-top:3px;">100 calls beats 100 lessons</div>
+        </div>
+        <div style="padding:var(--sp-1);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid rgba(255,183,77,0.15);text-align:center;">
+          <div style="font-size:22px;margin-bottom:4px;">🎙️</div>
+          <div class="t-small" style="font-weight:600;color:var(--text-primary);">Live Coaching</div>
+          <div style="font-size:var(--size-xs);color:var(--text-muted);margin-top:3px;">Real-time feedback is irreplaceable</div>
+        </div>
+        <div style="padding:var(--sp-1);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid rgba(255,183,77,0.15);text-align:center;">
+          <div style="font-size:22px;margin-bottom:4px;">🗂️</div>
+          <div class="t-small" style="font-weight:600;color:var(--text-primary);">Prospect Lists</div>
+          <div style="font-size:var(--size-xs);color:var(--text-muted);margin-top:3px;">Apollo, LinkedIn, Hunter.io</div>
+        </div>
+        <div style="padding:var(--sp-1);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid rgba(255,183,77,0.15);text-align:center;">
+          <div style="font-size:22px;margin-bottom:4px;">🖥️</div>
+          <div class="t-small" style="font-weight:600;color:var(--text-primary);">CRM Practice</div>
+          <div style="font-size:var(--size-xs);color:var(--text-muted);margin-top:3px;">HubSpot, GHL, Close.com</div>
+        </div>
+      </div>
+      <div style="padding:var(--sp-1);background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid rgba(255,183,77,0.15);display:flex;align-items:flex-start;gap:var(--sp-1);">
+        <span style="font-size:20px;flex-shrink:0;">🧬</span>
+        <div>
+          <div class="t-small" style="font-weight:600;color:var(--text-primary);">Industry-Specific Knowledge</div>
+          <div class="t-small text-muted">If your client's offer is technical, study it deeply. Scripts without product knowledge sound hollow.</div>
+        </div>
+      </div>
+      <div style="margin-top:var(--sp-2);text-align:center;">
+        <span class="t-small" style="color:#ffb74d;font-style:italic;font-weight:600;">"The app is your classroom. The phone is your gym."</span>
+      </div>
+    </div>
+
+    <!-- App Actions -->
+    <div class="card mb-2">
+      <div class="t-label mb-2">APP SETTINGS</div>
+      <button class="btn btn-ghost btn-full mb-1" onclick="resetProgress()">🔄 Reset All Progress</button>
+      <button class="btn btn-ghost btn-full" onclick="exportData()">📤 Export My Data</button>
+    </div>
+  </main>
+
+  <!-- ============ BOTTOM NAVIGATION ============ -->
+  <nav id="bottom-nav" role="navigation" aria-label="Main navigation">
+    <button class="nav-item active" id="nav-home" onclick="navigateTo('home')" aria-label="Home">
+      <div class="nav-icon-wrap">
+        <svg class="nav-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      </div>
+      <span class="nav-label">Home</span>
+    </button>
+    <button class="nav-item" id="nav-modules" onclick="navigateTo('modules')" aria-label="Modules">
+      <div class="nav-icon-wrap">
+        <svg class="nav-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12zM10 9h8v2h-8zm0 3h4v2h-4zm0-6h8v2h-8z"/></svg>
+      </div>
+      <span class="nav-label">Modules</span>
+    </button>
+    <button class="nav-item" id="nav-practice" onclick="navigateTo('practice')" aria-label="Practice">
+      <div class="nav-icon-wrap">
+        <svg class="nav-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+      </div>
+      <span class="nav-label">Practice</span>
+    </button>
+    <button class="nav-item" id="nav-kpis" onclick="navigateTo('kpis')" aria-label="KPIs">
+      <div class="nav-icon-wrap">
+        <svg class="nav-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+      </div>
+      <span class="nav-label">KPIs</span>
+    </button>
+    <button class="nav-item" id="nav-profile" onclick="navigateTo('profile')" aria-label="Profile">
+      <div class="nav-icon-wrap">
+        <svg class="nav-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      </div>
+      <span class="nav-label">Profile</span>
+    </button>
+  </nav>
+
+  <!-- Toast -->
+  <div id="toast" role="alert" aria-live="polite"></div>
+</div>
+
+<script>
+/* ============================================================
+   APP STATE
+   ============================================================ */
+const APP = {
+  progress: {},  // lessonId -> true/false
+  callLog: [],
+  objectionLog: [],
+  kpis: {},
+  profile: { name: '', streak: 0, lastActive: '' },
+  weeklyBookings: 0,
+};
+
+// All lesson definitions
+const MODULES = {
+  1: {
+    title: 'Foundations',
+    icon: '🏗️',
+    color: 'var(--accent-primary)',
+    lessons: [
+      { id: 'f1', title: 'What is B2B Outbound?', duration: '5 min', content: 'foundations_b2b' },
+      { id: 'f2', title: 'Role of the Appointment Setter', duration: '6 min', content: 'foundations_role' },
+      { id: 'f3', title: 'Strategic vs Dial-and-Smile', duration: '5 min', content: 'foundations_strategic' },
+      { id: 'f4', title: 'Conversation Control', duration: '7 min', content: 'foundations_control' },
+      { id: 'f5', title: 'Decision-Maker Psychology', duration: '8 min', content: 'foundations_dm' },
+      { id: 'f6', title: 'ABU: Authority, Budget, Urgency', duration: '6 min', content: 'foundations_abu' },
+      { id: 'f7', title: 'Mindset of a Top Setter', duration: '5 min', content: 'foundations_mindset' },
+    ]
+  },
+  2: {
+    title: 'Target Market',
+    icon: '🎯',
+    color: 'var(--accent-gold)',
+    lessons: [
+      { id: 't1', title: 'Gym Owners — Profile & Pain Points', duration: '6 min', content: 'target_gym' },
+      { id: 't2', title: 'E-commerce Founders', duration: '5 min', content: 'target_ecom' },
+      { id: 't3', title: 'Wellness Brand Operators — GCC', duration: '7 min', content: 'target_wellness' },
+      { id: 't4', title: 'How to Research Prospects', duration: '6 min', content: 'target_research' },
+      { id: 't5', title: 'Founder Mindset & Decision-Making Speed', duration: '5 min', content: 'target_founder' },
+      { id: 't6', title: 'Pain Point Identification Framework', duration: '6 min', content: 'target_pain' },
+      { id: 't7', title: 'Cultural Awareness: Arabic Market', duration: '7 min', content: 'target_culture' },
+    ]
+  },
+  3: {
+    title: 'Outbound Skills Lab',
+    icon: '📞',
+    color: 'var(--accent-green)',
+    lessons: [
+      { id: 'o1', title: 'Call Structure Framework (OPEN-HOOK-QUALIFY-CLOSE)', duration: '8 min', content: 'outbound_structure' },
+      { id: 'o2', title: 'Opening Script Templates', duration: '6 min', content: 'outbound_open' },
+      { id: 'o3', title: 'Gatekeeper Navigation Guide', duration: '7 min', content: 'outbound_gatekeeper' },
+      { id: 'o4', title: 'Objection Handling Drills', duration: '10 min', content: 'outbound_obj' },
+      { id: 'o5', title: 'Confidence Building Exercises', duration: '5 min', content: 'outbound_confidence' },
+      { id: 'o6', title: 'Tone, Pacing & Vocal Delivery', duration: '6 min', content: 'outbound_tone' },
+      { id: 'o7', title: 'Handling Rejection Psychologically', duration: '5 min', content: 'outbound_rejection' },
+    ]
+  },
+  4: {
+    title: 'Qualification System',
+    icon: '🔍',
+    color: 'var(--accent-purple)',
+    lessons: [
+      { id: 'q1', title: 'Budget Qualification Deep Dive', duration: '7 min', content: 'qual_budget' },
+      { id: 'q2', title: 'Urgency Detection Framework', duration: '6 min', content: 'qual_urgency' },
+      { id: 'q3', title: 'Authority Validation Techniques', duration: '6 min', content: 'qual_authority' },
+      { id: 'q4', title: 'Red Flags: When NOT to Set', duration: '5 min', content: 'qual_redflags' },
+      { id: 'q5', title: 'Disqualification Discipline', duration: '5 min', content: 'qual_disqualify' },
+      { id: 'q6', title: 'Scenario Simulations', duration: '10 min', content: 'qual_scenarios' },
+      { id: 'q7', title: 'Qualification Self-Check Quiz', duration: '5 min', content: 'qual_quiz' },
+    ]
+  },
+  5: {
+    title: 'Performance & KPIs',
+    icon: '📊',
+    color: 'var(--accent-red)',
+    lessons: [
+      { id: 'k1', title: 'High-Volume Outbound Structure', duration: '6 min', content: 'kpi_volume' },
+      { id: 'k2', title: 'Daily Call Target System', duration: '5 min', content: 'kpi_daily' },
+      { id: 'k3', title: 'Weekly Booking Goals & Calendar Filling', duration: '6 min', content: 'kpi_weekly' },
+      { id: 'k4', title: 'Pipeline Math: Revenue Impact', duration: '8 min', content: 'kpi_pipeline' },
+      { id: 'k5', title: 'Closer Handoff Framework', duration: '6 min', content: 'kpi_handoff' },
+      { id: 'k6', title: 'Reading Your Metrics Honestly', duration: '5 min', content: 'kpi_metrics' },
+      { id: 'k7', title: 'Improving Conversion Rates', duration: '7 min', content: 'kpi_improve' },
+    ]
+  },
+  6: {
+    title: 'Growth Path',
+    icon: '🚀',
+    color: 'var(--accent-gold)',
+    lessons: [
+      { id: 'g1', title: 'Setter to Closer: Transition Roadmap', duration: '7 min', content: 'growth_closer' },
+      { id: 'g2', title: 'Revenue Impact Thinking', duration: '5 min', content: 'growth_revenue' },
+      { id: 'g3', title: 'Career Ladder in Remote Sales', duration: '6 min', content: 'growth_career' },
+      { id: 'g4', title: 'Performance Culture & Accountability', duration: '5 min', content: 'growth_culture' },
+      { id: 'g5', title: 'Working Remotely in UAE Hours', duration: '5 min', content: 'growth_uae' },
+      { id: 'g6', title: 'Building Your Sales Reputation', duration: '6 min', content: 'growth_rep' },
+      { id: 'g7', title: 'Long-Term Income Strategy', duration: '7 min', content: 'growth_income' },
+    ]
+  }
+};
+
+const TOTAL_LESSONS = Object.values(MODULES).reduce((s, m) => s + m.lessons.length, 0);
+
+// Quizzes
+const QUIZZES = [
+  {
+    scenario: "You're on a cold call. The prospect says 'Who gave you this number?' — what do you say?",
+    options: [
+      { text: "Apologize and hang up", correct: false },
+      { text: "Our research team — and I called because I genuinely think this is relevant. Fair to give me 60 seconds?", correct: true },
+      { text: "I found it on your website", correct: false },
+      { text: "I can't say — but can I explain why I called?", correct: false }
+    ],
+    explanation: "Confidence and redirecting to value is the winning move. Never apologize for a cold call — you believe you have value."
+  },
+  {
+    scenario: "You've been talking for 8 minutes and the prospect is engaged but hasn't agreed to a meeting. What do you do?",
+    options: [
+      { text: "Keep talking — build more rapport first", correct: false },
+      { text: "Ask: 'Would it make sense to get 20 minutes with my director to go deeper?'", correct: true },
+      { text: "Send a follow-up email instead", correct: false },
+      { text: "Ask them if they're ready to buy", correct: false }
+    ],
+    explanation: "Always close when momentum is high. An engaged prospect is ready to be asked. Don't over-talk yourself out of a set."
+  },
+  {
+    scenario: "A gym owner says 'We tried something similar before and it didn't work.' How do you respond?",
+    options: [
+      { text: "Tell them your service is different", correct: false },
+      { text: "Ask what specifically didn't work and why — then reframe", correct: true },
+      { text: "Agree it might not work for them either", correct: false },
+      { text: "Tell them the previous company was bad", correct: false }
+    ],
+    explanation: "Diagnose before defending. Understanding their past failure lets you specifically address it — this builds massive credibility."
+  },
+  {
+    scenario: "You've set 3 appointments this week but 2 of them didn't show. The closer is frustrated. What's the right action?",
+    options: [
+      { text: "Apologize and move on", correct: false },
+      { text: "Review qualification notes, identify patterns, add WhatsApp confirmation system", correct: true },
+      { text: "Promise to set more appointments to compensate", correct: false },
+      { text: "Blame the prospects", correct: false }
+    ],
+    explanation: "Show rate is a setter quality metric. Implement confirmation sequences (email + WhatsApp 24hrs and 1hr before) and tighten your qualification."
+  },
+  {
+    scenario: "Which of these prospects should you DISQUALIFY immediately?",
+    options: [
+      { text: "Has budget but wants to 'think about it'", correct: false },
+      { text: "Decision maker, no budget mentioned, 'just curious'", correct: false },
+      { text: "Marketing manager (not owner), no budget authority, 3-month timeline", correct: true },
+      { text: "Gym owner, interested, wants to talk to partner first", correct: false }
+    ],
+    explanation: "No authority + no budget + no urgency = no set. Disqualify decisively. Your time is better spent on real opportunities."
+  }
+];
+
+/* ============================================================
+   LOCALSTORAGE PERSISTENCE
+   ============================================================ */
+function saveState() {
+  try {
+    localStorage.setItem('outboundpro_app', JSON.stringify(APP));
+  } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('outboundpro_app');
+    if (saved) {
+      const data = JSON.parse(saved);
+      Object.assign(APP, data);
+    }
+  } catch(e) {}
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function navigateTo(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  
+  const page = document.getElementById('page-' + pageId);
+  const nav = document.getElementById('nav-' + pageId);
+  if (page) page.classList.add('active');
+  if (nav) nav.classList.add('active');
+
+  // If going to modules, hide detail panel
+  if (pageId === 'modules') {
+    const detail = document.getElementById('module-detail');
+    if (detail) detail.style.display = 'none';
+    document.querySelectorAll('.module-card').forEach(c => c.style.display = '');
+  }
+
+  updateDashboard();
+}
+
+/* ============================================================
+   DASHBOARD UPDATE
+   ============================================================ */
+function updateDashboard() {
+  const completedCount = Object.values(APP.progress).filter(Boolean).length;
+  const pct = Math.round((completedCount / TOTAL_LESSONS) * 100);
+  
+  // Progress ring
+  const ring = document.getElementById('home-ring');
+  if (ring) {
+    const circumference = 213.6;
+    ring.style.strokeDashoffset = circumference - (circumference * pct / 100);
+  }
+  const ringPct = document.getElementById('home-ring-pct');
+  if (ringPct) ringPct.textContent = pct + '%';
+  const bar = document.getElementById('home-bar');
+  if (bar) bar.style.width = pct + '%';
+  const label = document.getElementById('home-progress-label');
+  if (label) label.textContent = completedCount + ' of ' + TOTAL_LESSONS + ' lessons complete';
+
+  // Stats
+  const totalCalls = APP.callLog.length;
+  const totalSets = APP.callLog.filter(c => c.outcome === 'set').length;
+  document.getElementById('stat-calls').textContent = totalCalls;
+  document.getElementById('stat-sets').textContent = totalSets;
+  document.getElementById('stat-streak').textContent = APP.profile.streak || 0;
+
+  // Weekly
+  const weeklyTarget = parseInt(APP.kpis['weekly-target']) || 5;
+  const weeklyActual = totalSets;
+  const weeklyPct = Math.min(100, Math.round((weeklyActual / weeklyTarget) * 100));
+  const weeklyBar = document.getElementById('weekly-bar');
+  if (weeklyBar) weeklyBar.style.width = weeklyPct + '%';
+  const weeklyBadge = document.getElementById('weekly-badge');
+  if (weeklyBadge) weeklyBadge.textContent = weeklyActual + ' / ' + weeklyTarget + ' Bookings';
+
+  // Module progress bars
+  for (let mId = 1; mId <= 6; mId++) {
+    const mod = MODULES[mId];
+    const done = mod.lessons.filter(l => APP.progress[l.id]).length;
+    const modPct = Math.round((done / mod.lessons.length) * 100);
+    const bar = document.getElementById('m' + mId + '-bar');
+    const badge = document.getElementById('m' + mId + '-badge');
+    if (bar) bar.style.width = modPct + '%';
+    if (badge) badge.textContent = modPct + '%';
+  }
+
+  // Home modules list
+  const homeList = document.getElementById('home-modules-list');
+  if (homeList) {
+    homeList.innerHTML = Object.entries(MODULES).map(([id, mod]) => {
+      const done = mod.lessons.filter(l => APP.progress[l.id]).length;
+      const pctMod = Math.round((done / mod.lessons.length) * 100);
+      return `<div class="flex-between mb-1" style="padding:var(--sp-1) var(--sp-2); background:var(--bg-elevated); border-radius:var(--r-md); border:1px solid var(--border-subtle)">
+        <span class="t-small">${mod.icon} ${mod.title}</span>
+        <div style="display:flex;align-items:center;gap:var(--sp-1)">
+          <div class="progress-bar" style="width:80px;height:4px"><div class="progress-fill" style="width:${pctMod}%"></div></div>
+          <span class="t-small text-muted">${pctMod}%</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Achievements
+  updateAchievements(totalCalls, totalSets, completedCount, pct);
+  
+  // Profile level
+  updateProfileLevel(pct, totalSets);
+
+  // KPI rates
+  calcKPIRates();
+}
+
+/* ============================================================
+   MODULE DETAIL VIEW
+   ============================================================ */
+function openModule(modId) {
+  const mod = MODULES[modId];
+  if (!mod) return;
+
+  document.querySelectorAll('.module-card').forEach(c => c.style.display = 'none');
+  const detail = document.getElementById('module-detail');
+  detail.style.display = 'block';
+  detail.style.animation = 'fadeIn 0.3s ease';
+
+  const done = mod.lessons.filter(l => APP.progress[l.id]).length;
+  const modPct = Math.round((done / mod.lessons.length) * 100);
+
+  detail.innerHTML = `
+    <div class="flex-between mb-2">
+      <button class="btn btn-ghost btn-sm" onclick="closeModule()" aria-label="Back to modules">← Back</button>
+      <span class="badge badge-cyan">${modPct}% Complete</span>
+    </div>
+    <div class="page-hero" style="padding:0 0 var(--sp-2)">
+      <div class="hero-eyebrow">${mod.icon} MODULE ${modId}</div>
+      <h2 class="hero-title">${mod.title}</h2>
+    </div>
+    <div class="progress-bar mb-2"><div class="progress-fill" style="width:${modPct}%"></div></div>
+    <div id="lesson-list-${modId}">
+      ${mod.lessons.map((l, i) => buildLessonHTML(l, i, modId)).join('')}
+    </div>
+    <div id="lesson-content-${modId}" style="margin-top:var(--sp-2)"></div>
+  `;
+}
+
+function buildLessonHTML(lesson, index, modId) {
+  const isDone = APP.progress[lesson.id];
+  return `<div class="lesson-item ${isDone ? 'done' : ''}" id="lesson-${lesson.id}" 
+    onclick="toggleLesson('${lesson.id}', ${modId})" 
+    tabindex="0" role="button" aria-label="${lesson.title}" 
+    onkeydown="if(event.key==='Enter'||event.key===' ')toggleLesson('${lesson.id}',${modId})">
+    <div class="lesson-check">${isDone ? '✓' : ''}</div>
+    <div class="lesson-body">
+      <div class="lesson-title">${index + 1}. ${lesson.title}</div>
+      <div class="lesson-meta">${lesson.duration} · ${isDone ? 'Completed' : 'Not started'}</div>
+    </div>
+    <span style="color:var(--text-muted);font-size:var(--size-sm)">›</span>
+  </div>`;
+}
+
+function toggleLesson(lessonId, modId) {
+  APP.progress[lessonId] = !APP.progress[lessonId];
+  saveState();
+  updateDashboard();
+  
+  // Rebuild lesson list
+  const mod = MODULES[modId];
+  const listEl = document.getElementById('lesson-list-' + modId);
+  if (listEl) {
+    listEl.innerHTML = mod.lessons.map((l, i) => buildLessonHTML(l, i, modId)).join('');
+  }
+  
+  // Update module badge
+  const done = mod.lessons.filter(l => APP.progress[l.id]).length;
+  const modPct = Math.round((done / mod.lessons.length) * 100);
+
+  // Show lesson content inline
+  const contentEl = document.getElementById('lesson-content-' + modId);
+  if (contentEl && APP.progress[lessonId]) {
+    const lesson = mod.lessons.find(l => l.id === lessonId);
+    contentEl.innerHTML = getLessonContent(lesson, modId);
+    contentEl.style.animation = 'fadeIn 0.3s ease';
+    showToast('✅ Lesson marked complete!');
+  } else if (contentEl) {
+    showToast('Lesson unchecked');
+  }
+}
+
+function closeModule() {
+  document.getElementById('module-detail').style.display = 'none';
+  document.querySelectorAll('.module-card').forEach(c => c.style.display = '');
+}
+
+/* ============================================================
+   LESSON CONTENT
+   ============================================================ */
+function getLessonContent(lesson, modId) {
+  const contentMap = {
+    'foundations_b2b': `<div class="card card-accent">
+      <div class="t-label text-accent mb-1">📖 LESSON CONTENT</div>
+      <div class="t-heading mb-2">${lesson.title}</div>
+      <p class="t-small text-muted mb-2">B2B (Business-to-Business) outbound means proactively reaching out to business owners and decision-makers — not waiting for inbound leads.</p>
+      <ul class="checklist mb-2">
+        <li><b>Outbound:</b> You initiate the contact. Cold calls, LinkedIn DMs, cold emails.</li>
+        <li><b>B2B vs B2C:</b> Longer sales cycles, bigger deal sizes, logic-driven decisions</li>
+        <li><b>Your role:</b> Generate qualified interest, not close deals — that's the closer's job</li>
+        <li><b>Key truth:</b> Outbound creates pipeline from nothing. It's the most powerful skill in sales.</li>
+      </ul>
+      <div class="script-block"><span class="script-label">Key Insight</span>A consistent appointment setter is the most valuable person in a sales team. Without you, closers have nothing to close.</div>
+    </div>`,
+    'foundations_role': `<div class="card card-accent">
+      <div class="t-label text-accent mb-1">📖 LESSON CONTENT</div>
+      <div class="t-heading mb-2">${lesson.title}</div>
+      <p class="t-small text-muted mb-2">Your sole job is to move a cold prospect to a booked, qualified appointment on the closer's calendar.</p>
+      <div class="framework-grid">
+        <div class="framework-item"><span class="fi-icon">📞</span><div class="fi-label">YOU DO</div><div class="fi-sub">Dial, qualify, book</div></div>
+        <div class="framework-item"><span class="fi-icon">💰</span><div class="fi-label">CLOSER DOES</div><div class="fi-sub">Present, handle, close</div></div>
+        <div class="framework-item"><span class="fi-icon">🎯</span><div class="fi-label">YOUR METRIC</div><div class="fi-sub">Qualified sets/day</div></div>
+        <div class="framework-item"><span class="fi-icon">📊</span><div class="fi-label">SUCCESS IS</div><div class="fi-sub">Show rate + quality</div></div>
+      </div>
+    </div>`,
+    'target_gym': `<div class="card card-accent">
+      <div class="t-label text-accent mb-1">📖 GYM OWNER PROFILE</div>
+      <div class="t-heading mb-2">${lesson.title}</div>
+      <ul class="checklist mb-2">
+        <li><b>Primary pain:</b> Lead generation and client retention — members churn fast</li>
+        <li><b>Revenue focus:</b> Monthly recurring memberships + personal training upsells</li>
+        <li><b>Decision speed:</b> Founders decide fast — skip staff, go straight to owner</li>
+        <li><b>Budget:</b> $1k–$5k/month marketing budget if profitable, varies greatly</li>
+        <li><b>Best time to call:</b> Before 10am or after 3pm (off peak hours)</li>
+        <li><b>Triggering pain point:</b> "Are you getting leads but struggling to convert them?"</li>
+      </ul>
+      <div class="script-block"><span class="script-label">Opening Hook</span>"I work with gym owners in [city] who are generating leads online but not converting them to members consistently. Is that something you're dealing with?"</div>
+    </div>`,
+    'target_ecom': `<div class="card card-accent">
+      <div class="t-label text-accent mb-1">📖 E-COMMERCE FOUNDER PROFILE</div>
+      <div class="t-heading mb-2">${lesson.title}</div>
+      <ul class="checklist mb-2">
+        <li><b>Primary pain:</b> Scaling ad spend profitably, high CAC (customer acquisition cost)</li>
+        <li><b>Revenue focus:</b> ROAS, AOV (Average Order Value), LTV (Lifetime Value)</li>
+        <li><b>Decision speed:</b> Fast — they're data-driven and can see ROI quickly</li>
+        <li><b>Speaks the language:</b> Use metrics — ROAS, CAC, CVR, CPM</li>
+        <li><b>Best channel:</b> LinkedIn or direct call — email gets buried</li>
+        <li><b>Hook:</b> "Helping DTC brands reduce their CAC by 30%"</li>
+      </ul>
+    </div>`,
+    'target_wellness': `<div class="card card-accent">
+      <div class="t-label text-accent mb-1">📖 GCC WELLNESS BRAND PROFILE</div>
+      <div class="t-heading mb-2">${lesson.title}</div>
+      <ul class="checklist mb-2">
+        <li><b>GCC context:</b> UAE, Saudi, Qatar wellness market is booming post-COVID</li>
+        <li><b>Cultural nuance:</b> Relationship first. Trust before pitch. Don't rush.</li>
+        <li><b>Language:</b> English is fine in UAE business context. Arabic builds rapport.</li>
+        <li><b>Pain points:</b> Client retention, referrals, building digital presence</li>
+        <li><b>WhatsApp:</b> Primary business communication. Essential for follow-ups.</li>
+        <li><b>Timing:</b> Avoid prayer times, Jumu'ah Friday. Best: Sun–Thu 9–11am.</li>
+      </ul>
+    </div>`,
+    'qual_budget': `<div class="card card-accent">
+      <div class="t-label text-accent mb-1">📖 QUALIFICATION: BUDGET</div>
+      <div class="t-heading mb-2">${lesson.title}</div>
+      <p class="t-small text-muted mb-2">Budget qualification separates tire-kickers from real buyers. You're not asking them to commit — you're ensuring they CAN commit.</p>
+      <ul class="checklist mb-2">
+        <li><b>Never ask directly:</b> "What's your budget?" sounds like a price check</li>
+        <li><b>Indirect approach:</b> "Are you currently investing in [service area]?"</li>
+        <li><b>Range framing:</b> "Our clients typically invest between $X–$X. Does that fit with where you're at?"</li>
+        <li><b>Green flag:</b> They answer with a number or acknowledge the range</li>
+        <li><b>Red flag:</b> "We'd need to see results first before spending anything"</li>
+      </ul>
+      <div class="script-block"><span class="script-label">Script</span>"Without going into exact numbers — are you already investing in [marketing/automation/etc.], or is this something you'd be starting from scratch?"</div>
+    </div>`,
+    'qual_urgency': `<div class="card card-accent">
+      <div class="t-label text-accent mb-1">📖 QUALIFICATION: URGENCY</div>
+      <div class="t-heading mb-2">${lesson.title}</div>
+      <ul class="checklist mb-2">
+        <li><b>Urgency = timeline + pain intensity</b></li>
+        <li>Ask: "Is this something you're actively trying to solve right now, or more of a future initiative?"</li>
+        <li><b>High urgency:</b> "We're losing clients now" / "Q1 is critical for us"</li>
+        <li><b>Low urgency:</b> "Something to explore this year maybe" — requires more work</li>
+        <li><b>Create urgency (ethically):</b> Reference what delay costs them — not pressure tactics</li>
+      </ul>
+    </div>`,
+    'kpi_volume': `<div class="card card-accent">
+      <div class="t-label text-accent mb-1">📖 HIGH-VOLUME STRUCTURE</div>
+      <div class="t-heading mb-2">${lesson.title}</div>
+      <p class="t-small text-muted mb-2">High-volume outbound is a system, not a grind. Structure your day to protect your prime dialing hours.</p>
+      <div style="display:flex;flex-direction:column;gap:var(--sp-1);margin-bottom:var(--sp-2)">
+        <div style="padding:var(--sp-1) var(--sp-2);background:var(--bg-elevated);border-radius:var(--r-md);border-left:3px solid var(--accent-primary)">
+          <div class="t-small" style="font-weight:600">🌅 9:00–10:00am: Setup</div>
+          <div class="t-small text-muted">Load prospect list, review yesterday's callbacks, set daily intention</div>
+        </div>
+        <div style="padding:var(--sp-1) var(--sp-2);background:var(--bg-elevated);border-radius:var(--r-md);border-left:3px solid var(--accent-gold)">
+          <div class="t-small" style="font-weight:600">🔥 10:00am–1:00pm: Power Block 1</div>
+          <div class="t-small text-muted">25–30 dials. No distractions. Headphones in. Dial, qualify, book.</div>
+        </div>
+        <div style="padding:var(--sp-1) var(--sp-2);background:var(--bg-elevated);border-radius:var(--r-md);border-left:3px solid var(--accent-green)">
+          <div class="t-small" style="font-weight:600">🍽️ 1:00–2:00pm: Admin Break</div>
+          <div class="t-small text-muted">Log calls, update CRM, confirm appointments, eat</div>
+        </div>
+        <div style="padding:var(--sp-1) var(--sp-2);background:var(--bg-elevated);border-radius:var(--r-md);border-left:3px solid var(--accent-gold)">
+          <div class="t-small" style="font-weight:600">🔥 2:00–5:00pm: Power Block 2</div>
+          <div class="t-small text-muted">20–25 more dials. Callbacks first. Attack the list.</div>
+        </div>
+        <div style="padding:var(--sp-1) var(--sp-2);background:var(--bg-elevated);border-radius:var(--r-md);border-left:3px solid var(--accent-purple)">
+          <div class="t-small" style="font-weight:600">📋 5:00–5:30pm: Review</div>
+          <div class="t-small text-muted">Log final results, prep tomorrow's list, note objections heard</div>
+        </div>
+      </div>
+    </div>`,
+    'growth_closer': `<div class="card card-accent">
+      <div class="t-label text-accent mb-1">📖 SETTER → CLOSER ROADMAP</div>
+      <div class="t-heading mb-2">${lesson.title}</div>
+      <ul class="checklist mb-2">
+        <li><b>Months 1–3:</b> Master setting. 2+ sets/day consistently. Zero excuses.</li>
+        <li><b>Month 4:</b> Shadow closers on calls. Take notes. Learn the close.</li>
+        <li><b>Month 5:</b> Handle warm leads independently. Get mentored by the closer.</li>
+        <li><b>Month 6:</b> Junior closer. Own a portion of the pipeline.</li>
+        <li><b>Revenue jump:</b> Setter earns $500–$2k/month. Closer earns $3k–$15k+/month.</li>
+        <li><b>Key signal:</b> When the closer says "I want this person on more calls" — you're ready.</li>
+      </ul>
+    </div>`,
+  };
+
+  const content = contentMap[lesson.content] || `<div class="card card-accent">
+    <div class="t-label text-accent mb-1">📖 LESSON CONTENT</div>
+    <div class="t-heading mb-2">${lesson.title}</div>
+    <p class="t-small text-muted mb-2">This lesson covers essential skills and knowledge for B2B appointment setting mastery.</p>
+    <ul class="checklist">
+      <li>Review the core concepts in this lesson</li>
+      <li>Practice the frameworks with real scenarios</li>
+      <li>Apply the knowledge in your next dial session</li>
+      <li>Mark complete when you've absorbed the content</li>
+    </ul>
+    <div class="script-block mt-1"><span class="script-label">Remember</span>Knowledge without action is worthless. Apply this immediately in your next session.</div>
+  </div>`;
+
+  return content;
+}
+
+/* ============================================================
+   PRACTICE ZONE
+   ============================================================ */
+function activePracticeTab(tabId) {
+  document.querySelectorAll('.practice-tab').forEach(t => {
+    t.classList.remove('active');
+    t.setAttribute('aria-selected', 'false');
+  });
+  document.querySelectorAll('.practice-panel').forEach(p => p.classList.remove('active'));
+  
+  const tab = document.getElementById('ptab-' + tabId);
+  const panel = document.getElementById('ppanel-' + tabId);
+  if (tab) { tab.classList.add('active'); tab.setAttribute('aria-selected', 'true'); }
+  if (panel) panel.classList.add('active');
+
+  if (tabId === 'quiz') renderQuiz();
+  if (tabId === 'debrief') renderDebriefHistory();
+}
+
+/* ============================================================
+   CALL LOG
+   ============================================================ */
+function logCall() {
+  const prospect = document.getElementById('call-prospect').value.trim();
+  const outcome = document.getElementById('call-outcome').value;
+  const notes = document.getElementById('call-notes').value.trim();
+
+  if (!prospect) { showToast('⚠️ Enter a prospect name'); return; }
+
+  const entry = {
+    id: Date.now(),
+    prospect,
+    outcome,
+    notes: notes || '—',
+    time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+  };
+
+  APP.callLog.unshift(entry);
+  if (APP.callLog.length > 100) APP.callLog.pop(); // cap
+  updateStreak();
+  saveState();
+  renderCallLog();
+  updateDashboard();
+
+  // Clear form
+  document.getElementById('call-prospect').value = '';
+  document.getElementById('call-notes').value = '';
+  document.getElementById('call-outcome').value = 'set';
+
+  const outcomeLabels = { set:'Appointment Set! 🎯', callback:'Callback logged 🔄', no:'Call logged ❌', vm:'Voicemail logged 📱', noanswer:'No answer logged 📵' };
+  showToast(outcomeLabels[outcome] || 'Call logged!');
+}
+
+function renderCallLog() {
+  const container = document.getElementById('call-log-grid');
+  if (!container) return;
+
+  if (APP.callLog.length === 0) {
+    container.innerHTML = `
+      <div class="log-grid-header">Prospect</div>
+      <div class="log-grid-header">Time</div>
+      <div class="log-grid-header">Outcome</div>
+      <div class="log-grid-header">Notes</div>
+      <div class="log-grid-header">Del</div>
+      <div class="log-grid-cell text-muted" style="grid-column: span 5; font-style:italic;">No calls logged yet.</div>`;
+    return;
+  }
+
+  const outcomeLabel = { set:'✅ Set', callback:'🔄 CB', no:'❌ No', vm:'📱 VM', noanswer:'📵 N/A' };
+  const outcomeClass = { set:'outcome-set', callback:'outcome-cb', no:'outcome-no', vm:'outcome-vm', noanswer:'outcome-no' };
+
+  let html = `<div class="log-grid-header">Prospect</div>
+    <div class="log-grid-header">Time</div>
+    <div class="log-grid-header">Result</div>
+    <div class="log-grid-header">Notes</div>
+    <div class="log-grid-header">Del</div>`;
+
+  APP.callLog.slice(0, 20).forEach(entry => {
+    html += `<div class="log-grid-cell" style="font-size:10px;text-align:left;padding:8px 6px;">${entry.prospect.substring(0,12)}</div>
+    <div class="log-grid-cell" style="font-size:10px">${entry.time}</div>
+    <div class="log-grid-cell ${outcomeClass[entry.outcome] || ''}">${outcomeLabel[entry.outcome] || entry.outcome}</div>
+    <div class="log-grid-cell" style="font-size:10px;text-align:left;padding:8px 4px;">${(entry.notes||'').substring(0,14)}</div>
+    <div class="log-grid-cell">
+      <button style="background:none;border:none;color:var(--accent-red);cursor:pointer;font-size:14px;min-height:44px;padding:0 8px" 
+        onclick="deleteCall(${entry.id})" aria-label="Delete call">×</button>
+    </div>`;
+  });
+
+  container.innerHTML = html;
+}
+
+function deleteCall(id) {
+  APP.callLog = APP.callLog.filter(c => c.id !== id);
+  saveState();
+  renderCallLog();
+  updateDashboard();
+}
+
+/* ============================================================
+   OBJECTION LOG
+   ============================================================ */
+function logObjection() {
+  const type = document.getElementById('obj-type').value;
+  const handled = document.getElementById('obj-handled').value.trim();
+  const result = document.getElementById('obj-result').value;
+
+  if (!handled) { showToast('⚠️ Describe how you handled it'); return; }
+
+  APP.objectionLog.unshift({ id: Date.now(), type, handled, result, time: new Date().toLocaleTimeString() });
+  if (APP.objectionLog.length > 50) APP.objectionLog.pop();
+  saveState();
+  renderObjLog();
+  document.getElementById('obj-handled').value = '';
+  showToast('Objection tracked! 📝');
+}
+
+function renderObjLog() {
+  const el = document.getElementById('obj-log-display');
+  if (!el) return;
+  if (APP.objectionLog.length === 0) { el.innerHTML = ''; return; }
+  el.innerHTML = APP.objectionLog.slice(0, 5).map(e => {
+    const resultColor = e.result.includes('Overcame') ? 'var(--accent-green)' : e.result.includes('Partially') ? 'var(--accent-gold)' : 'var(--text-muted)';
+    return `<div class="card mb-1" style="padding:var(--sp-1) var(--sp-2)">
+      <div class="flex-between mb-1">
+        <span class="t-small" style="font-weight:600">${e.type}</span>
+        <span class="t-small" style="color:${resultColor}">${e.result.split(' ')[0]} ${e.result.includes('over') ? '✓' : e.result.includes('Part') ? '~' : '✗'}</span>
+      </div>
+      <div class="t-small text-muted">${e.handled}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   QUIZ ENGINE
+   ============================================================ */
+let quizIndex = 0;
+let quizAnswered = false;
+
+function renderQuiz() {
+  const container = document.getElementById('quiz-container');
+  if (!container) return;
+
+  const q = QUIZZES[quizIndex];
+  quizAnswered = false;
+
+  container.innerHTML = `
+    <div class="card mb-2">
+      <div class="flex-between mb-2">
+        <div class="t-label text-accent">SCENARIO ${quizIndex + 1} / ${QUIZZES.length}</div>
+        <div class="badge badge-cyan">${quizIndex + 1} / ${QUIZZES.length}</div>
+      </div>
+      <p class="t-small" style="font-weight:600; color:var(--text-primary); margin-bottom:var(--sp-2); line-height:1.6">${q.scenario}</p>
+      <div id="quiz-options">
+        ${q.options.map((opt, i) => `
+          <button class="quiz-option" onclick="answerQuiz(${i})" data-correct="${opt.correct}">
+            <span style="width:24px;height:24px;border-radius:50%;background:var(--bg-base);border:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">${String.fromCharCode(65+i)}</span>
+            ${opt.text}
+          </button>`).join('')}
+      </div>
+      <div id="quiz-feedback" style="display:none"></div>
+    </div>
+    <div class="flex gap-1">
+      <button class="btn btn-ghost" style="flex:1" onclick="prevQuiz()" ${quizIndex === 0 ? 'disabled style="opacity:0.4"' : ''}>← Prev</button>
+      <button class="btn btn-secondary" style="flex:1" onclick="nextQuiz()">Next →</button>
+    </div>`;
+}
+
+function answerQuiz(selectedIdx) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+
+  const q = QUIZZES[quizIndex];
+  const opts = document.querySelectorAll('.quiz-option');
+
+  opts.forEach((opt, i) => {
+    opt.disabled = true;
+    if (q.options[i].correct) opt.classList.add('correct');
+    else if (i === selectedIdx && !q.options[i].correct) opt.classList.add('wrong');
+  });
+
+  const feedback = document.getElementById('quiz-feedback');
+  const isCorrect = q.options[selectedIdx].correct;
+  feedback.style.display = 'block';
+  feedback.innerHTML = `<div style="margin-top:var(--sp-2); padding:var(--sp-2); background:${isCorrect ? 'rgba(0,230,118,0.08)' : 'rgba(255,82,82,0.08)'}; border-radius:var(--r-md); border-left: 3px solid ${isCorrect ? 'var(--accent-green)' : 'var(--accent-red)'}">
+    <div class="t-small" style="font-weight:700; color:${isCorrect ? 'var(--accent-green)' : 'var(--accent-red)'}; margin-bottom:6px">${isCorrect ? '✅ Correct!' : '❌ Not quite.'}</div>
+    <div class="t-small text-muted">${q.explanation}</div>
+  </div>`;
+}
+
+function nextQuiz() { quizIndex = (quizIndex + 1) % QUIZZES.length; renderQuiz(); }
+function prevQuiz() { quizIndex = Math.max(0, quizIndex - 1); renderQuiz(); }
+
+/* ============================================================
+   KPI FUNCTIONS
+   ============================================================ */
+function saveKPIs() {
+  APP.kpis['dials'] = document.getElementById('kpi-dials')?.value;
+  APP.kpis['convos'] = document.getElementById('kpi-convos')?.value;
+  APP.kpis['sets'] = document.getElementById('kpi-sets')?.value;
+  APP.kpis['shows'] = document.getElementById('kpi-shows')?.value;
+  APP.kpis['weekly-target'] = document.getElementById('kpi-weekly-target')?.value;
+  saveState();
+  calcKPIRates();
+}
+
+function calcKPIRates() {
+  const dials = parseInt(APP.kpis['dials']) || 0;
+  const convos = parseInt(APP.kpis['convos']) || 0;
+  const sets = parseInt(APP.kpis['sets']) || 0;
+  const shows = parseInt(APP.kpis['shows']) || 0;
+
+  const dcRate = dials > 0 ? Math.round((convos / dials) * 100) : 0;
+  const csRate = convos > 0 ? Math.round((sets / convos) * 100) : 0;
+  const weeklyActual = parseInt(document.getElementById('kpi-weekly-actual')?.value) || 0;
+  const weeklySet = parseInt(document.getElementById('kpi-sets')?.value) * 5 || 0; // assume 5-day week
+  const ssRate = weeklySet > 0 ? Math.round((shows / weeklySet) * 100) : 0;
+
+  const el = (id) => document.getElementById(id);
+  if (el('rate-dc')) el('rate-dc').textContent = dcRate + '%';
+  if (el('rate-cs')) el('rate-cs').textContent = csRate + '%';
+  if (el('rate-ss')) el('rate-ss').textContent = ssRate + '%';
+  if (el('rbar-dc')) el('rbar-dc').style.width = Math.min(dcRate, 100) + '%';
+  if (el('rbar-cs')) el('rbar-cs').style.width = Math.min(csRate, 100) + '%';
+  if (el('rbar-ss')) el('rbar-ss').style.width = Math.min(ssRate, 100) + '%';
+
+  calcPipeline();
+}
+
+function calcPipeline() {
+  const dealSize = parseFloat(document.getElementById('kpi-deal-size')?.value) || 0;
+  const closeRate = parseFloat(document.getElementById('kpi-close-rate')?.value) || 0;
+  const setsPerDay = parseFloat(document.getElementById('kpi-sets')?.value) || 0;
+  const monthlyAppts = setsPerDay * 20;
+  const deals = Math.round(monthlyAppts * (closeRate / 100));
+  const pipeline = deals * dealSize;
+
+  const el = (id) => document.getElementById(id);
+  if (el('calc-deals')) el('calc-deals').textContent = deals > 0 ? deals + ' deals' : '–';
+  if (el('calc-pipeline')) el('calc-pipeline').textContent = pipeline > 0 ? '$' + pipeline.toLocaleString() : '–';
+}
+
+function updateWeeklyProgress() {
+  const target = parseInt(document.getElementById('kpi-weekly-target')?.value) || 5;
+  const actual = parseInt(document.getElementById('kpi-weekly-actual')?.value) || 0;
+  const pct = Math.min(100, Math.round((actual / target) * 100));
+  
+  const bar = document.getElementById('kpi-weekly-bar');
+  const label = document.getElementById('weekly-pct-label');
+  if (bar) bar.style.width = pct + '%';
+  if (label) label.textContent = pct + '%';
+  
+  APP.kpis['weekly-actual'] = actual;
+  APP.kpis['weekly-target'] = target;
+  saveState();
+  updateDashboard();
+}
+
+function saveReview() {
+  APP.kpis['review-wins'] = document.getElementById('review-wins')?.value;
+  APP.kpis['review-improve'] = document.getElementById('review-improve')?.value;
+  saveState();
+  showToast('✅ Weekly review saved!');
+}
+
+/* ============================================================
+   PROFILE
+   ============================================================ */
+function updateProfile() {
+  const name = document.getElementById('prof-name')?.value?.trim() || 'Sales Rep';
+  APP.profile.name = name;
+  const nameEl = document.getElementById('profile-name');
+  if (nameEl) nameEl.textContent = name;
+  const avatarEl = document.getElementById('profile-avatar');
+  if (avatarEl && name) avatarEl.textContent = name.charAt(0).toUpperCase();
+  saveState();
+}
+
+function updateProfileLevel(pct, totalSets) {
+  const levels = [
+    { min: 0, label: 'Beginner Setter', rank: 'Dialer' },
+    { min: 20, label: 'Learning Setter', rank: 'Cold Caller' },
+    { min: 40, label: 'Developing Setter', rank: 'Prospector' },
+    { min: 60, label: 'Skilled Setter', rank: 'Qualifier' },
+    { min: 80, label: 'Advanced Setter', rank: 'Pipeline Builder' },
+    { min: 100, label: 'Master Setter', rank: 'Revenue Driver' },
+  ];
+  const level = levels.filter(l => pct >= l.min).pop() || levels[0];
+  const levelEl = document.getElementById('profile-level');
+  const rankEl = document.getElementById('profile-rank');
+  if (levelEl) levelEl.textContent = 'Level: ' + level.label;
+  if (rankEl) rankEl.textContent = 'Rank: ' + level.rank;
+}
+
+/* ============================================================
+   ACHIEVEMENTS
+   ============================================================ */
+function updateAchievements(totalCalls, totalSets, completedLessons, pct) {
+  const earn = (id) => {
+    const el = document.getElementById(id);
+    if (el && !el.classList.contains('earned')) el.classList.add('earned');
+  };
+
+  if (totalCalls >= 1) earn('ach-first-call');
+  if (totalSets >= 1) earn('ach-first-set');
+  if (totalCalls >= 10) earn('ach-10-calls');
+  if (totalSets >= 5) earn('ach-5-sets');
+  if (totalCalls >= 50) earn('ach-50-calls');
+  if ((APP.profile.streak || 0) >= 3) earn('ach-streak3');
+  
+  // Module 1 complete
+  const m1Done = MODULES[1].lessons.every(l => APP.progress[l.id]);
+  if (m1Done) earn('ach-module1');
+  
+  // All modules
+  const allDone = Object.values(MODULES).every(m => m.lessons.every(l => APP.progress[l.id]));
+  if (allDone) earn('ach-all-modules');
+}
+
+/* ============================================================
+   STREAK TRACKING
+   ============================================================ */
+function updateStreak() {
+  const today = new Date().toDateString();
+  if (APP.profile.lastActive === today) return;
+  
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  if (APP.profile.lastActive === yesterday) {
+    APP.profile.streak = (APP.profile.streak || 0) + 1;
+  } else if (APP.profile.lastActive !== today) {
+    APP.profile.streak = 1;
+  }
+  APP.profile.lastActive = today;
+}
+
+/* ============================================================
+   EXPANDABLE SECTIONS
+   ============================================================ */
+function toggleExpand(trigger) {
+  const content = trigger.nextElementSibling;
+  const isOpen = trigger.classList.contains('open');
+  
+  if (isOpen) {
+    trigger.classList.remove('open');
+    content.classList.remove('open');
+    trigger.setAttribute('aria-expanded', 'false');
+  } else {
+    trigger.classList.add('open');
+    content.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+  }
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+let toastTimeout;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+/* ============================================================
+   UTILITY
+   ============================================================ */
+function resetProgress() {
+  if (!confirm('Reset all progress? This cannot be undone.')) return;
+  APP.progress = {};
+  APP.callLog = [];
+  APP.objectionLog = [];
+  APP.kpis = {};
+  saveState();
+  updateDashboard();
+  renderCallLog();
+  showToast('Progress reset.');
+}
+
+function exportData() {
+  const data = JSON.stringify(APP, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'outboundpro-data.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📤 Data exported!');
+}
+
+function loadSavedInputs() {
+  const kpiIds = ['kpi-dials','kpi-convos','kpi-sets','kpi-shows','kpi-weekly-target'];
+  const kpiKeys = ['dials','convos','sets','shows','weekly-target'];
+  kpiIds.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el && APP.kpis[kpiKeys[i]]) el.value = APP.kpis[kpiKeys[i]];
+  });
+
+  const profName = document.getElementById('prof-name');
+  if (profName && APP.profile.name) { profName.value = APP.profile.name; updateProfile(); }
+
+  const reviewWins = document.getElementById('review-wins');
+  const reviewImprove = document.getElementById('review-improve');
+  if (reviewWins && APP.kpis['review-wins']) reviewWins.value = APP.kpis['review-wins'];
+  if (reviewImprove && APP.kpis['review-improve']) reviewImprove.value = APP.kpis['review-improve'];
+}
+
+/* ============================================================
+   PWA SERVICE WORKER
+   ============================================================ */
+const SW_CODE = `
+const CACHE = 'outboundpro-v1';
+self.addEventListener('install', e => {
+  self.skipWaiting();
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(clients.claim());
+});
+self.addEventListener('fetch', e => {
+  if(e.request.mode === 'navigate') {
+    e.respondWith(fetch(e.request).catch(() => caches.match('/')));
+  }
+});`;
+
+function registerSW() {
+  if ('serviceWorker' in navigator) {
+    const blob = new Blob([SW_CODE], { type: 'application/javascript' });
+    const swUrl = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swUrl).catch(() => {});
+  }
+}
+
+/* ============================================================
+   KEYBOARD NAVIGATION FOR MODULE CARDS
+   ============================================================ */
+document.querySelectorAll('.module-card').forEach(card => {
+  card.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); }
+  });
+});
+
+/* ============================================================
+   DAILY DRILL ROUTINE
+   ============================================================ */
+function toggleDrill(index) {
+  if (!APP.drills) APP.drills = {};
+  const today = new Date().toDateString();
+  if (!APP.drills[today]) APP.drills[today] = {};
+
+  APP.drills[today][index] = !APP.drills[today][index];
+  saveState();
+  renderDrills();
+}
+
+function renderDrills() {
+  if (!APP.drills) APP.drills = {};
+  const today = new Date().toDateString();
+  const todayDrills = APP.drills[today] || {};
+  let doneCount = 0;
+
+  for (let i = 0; i < 5; i++) {
+    const done = !!todayDrills[i];
+    if (done) doneCount++;
+    const item = document.getElementById('drill-' + i);
+    const check = document.getElementById('drill-check-' + i);
+    if (item) {
+      item.classList.toggle('done', done);
+      item.setAttribute('aria-checked', done ? 'true' : 'false');
+    }
+    if (check) check.textContent = done ? '✓' : '';
+  }
+
+  const badge = document.getElementById('drill-badge');
+  if (badge) badge.textContent = doneCount + ' / 5 Done';
+
+  const completeMsg = document.getElementById('drill-complete-msg');
+  if (completeMsg) completeMsg.style.display = doneCount === 5 ? 'block' : 'none';
+}
+
+/* ============================================================
+   GLOSSARY
+   ============================================================ */
+const GLOSSARY_TERMS = [
+  { term: 'B2B', def: 'Business-to-Business. Selling to companies or business owners, not consumers.' },
+  { term: 'Cold Call', def: 'Calling a prospect who has had no prior contact with you or your company.' },
+  { term: 'Warm Lead', def: 'A prospect who has shown prior interest — visited a site, clicked an ad, or was referred.' },
+  { term: 'Appointment Setter', def: 'The person responsible for booking qualified sales calls on a closer\'s calendar.' },
+  { term: 'Closer', def: 'The senior salesperson who handles the discovery/sales call and attempts to close the deal.' },
+  { term: 'Pipeline', def: 'The total value of all active deals in various stages of the sales process.' },
+  { term: 'CAC', def: 'Customer Acquisition Cost. The total cost to acquire one new paying customer.' },
+  { term: 'LTV', def: 'Lifetime Value. Total revenue a customer generates over their entire relationship with the business.' },
+  { term: 'ROAS', def: 'Return on Ad Spend. Revenue generated for every $1 spent on advertising.' },
+  { term: 'AOV', def: 'Average Order Value. The average dollar amount per transaction.' },
+  { term: 'CVR', def: 'Conversion Rate. The % of prospects who take a desired action (e.g. booking a call).' },
+  { term: 'CPM', def: 'Cost Per Mille. The cost per 1,000 ad impressions. Common in e-commerce ad context.' },
+  { term: 'Show Rate', def: 'The % of booked appointments where the prospect actually shows up. High-quality setters aim for 80%+.' },
+  { term: 'Dial', def: 'One outbound call attempt, regardless of whether someone answers.' },
+  { term: 'Connect Rate', def: 'The % of dials that result in a live conversation with a real person.' },
+  { term: 'Set Rate', def: 'The % of conversations that result in a booked appointment.' },
+  { term: 'Close Rate', def: 'The % of appointments that result in a closed deal. This is the closer\'s metric.' },
+  { term: 'Disqualify', def: 'Intentionally deciding NOT to book a prospect because they fail Budget, Authority, or Urgency criteria.' },
+  { term: 'Gatekeeper', def: 'A receptionist, assistant, or employee who screens calls before reaching the decision-maker.' },
+  { term: 'Decision-Maker', def: 'The person with authority to say yes to a purchase. Usually the owner, founder, or C-suite.' },
+  { term: 'Objection', def: 'A reason a prospect gives for not wanting to continue the conversation or buy.' },
+  { term: 'Pattern Interrupt', def: 'An unexpected phrase or question that breaks a prospect\'s autopilot "no" reflex.' },
+  { term: 'CRM', def: 'Customer Relationship Management software. Used to track leads, calls, and deals. (e.g. HubSpot, GoHighLevel, Close)' },
+  { term: 'GoHighLevel (GHL)', def: 'A popular all-in-one CRM and marketing platform widely used by agencies and remote sales teams.' },
+  { term: 'HubSpot', def: 'A widely-used CRM with a free tier. Great for learning CRM workflows as a beginner.' },
+  { term: 'Apollo', def: 'A lead generation platform for finding B2B prospect contact details and emails.' },
+  { term: 'LinkedIn Sales Navigator', def: 'A premium LinkedIn tool for advanced prospect research and outreach.' },
+  { term: 'KPI', def: 'Key Performance Indicator. A measurable value that shows how effectively you\'re hitting targets.' },
+  { term: 'MRR', def: 'Monthly Recurring Revenue. Common in subscription-based businesses — a key metric for SaaS and gyms.' },
+  { term: 'Outbound', def: 'Proactively reaching out to prospects. Opposite of inbound (where leads come to you).' },
+  { term: 'Inbound', def: 'When prospects come to you via ads, SEO, content, or referrals. Setters often handle inbound too.' },
+  { term: 'Handoff', def: 'The structured process of passing a qualified prospect from setter to closer, including context notes.' },
+  { term: 'GST / AST', def: 'Gulf Standard Time. UAE is UTC+4. Important for scheduling calls with international prospects.' },
+  { term: 'No-show', def: 'When a booked prospect fails to attend their scheduled appointment without cancelling.' },
+  { term: 'Urgency', def: 'How immediate a prospect\'s need is. High urgency = faster decision. Low urgency = longer sales cycle.' },
+];
+
+function renderGlossary(filter = '') {
+  const list = document.getElementById('glossary-list');
+  if (!list) return;
+
+  const filtered = filter
+    ? GLOSSARY_TERMS.filter(t =>
+        t.term.toLowerCase().includes(filter.toLowerCase()) ||
+        t.def.toLowerCase().includes(filter.toLowerCase()))
+    : GLOSSARY_TERMS;
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="t-small text-muted" style="padding:var(--sp-2);text-align:center;">No matching terms found.</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(t => `
+    <div class="expand-section">
+      <button class="expand-trigger" onclick="toggleExpand(this)" aria-expanded="false" style="text-align:left;">
+        <span style="color:var(--accent-primary);font-weight:700;">${t.term}</span>
+        <span class="chevron">▾</span>
+      </button>
+      <div class="expand-content">
+        <p class="t-small text-muted" style="line-height:1.6">${t.def}</p>
+      </div>
+    </div>`).join('');
+}
+
+function filterGlossary() {
+  const val = document.getElementById('glossary-search')?.value || '';
+  renderGlossary(val);
+}
+
+/* ============================================================
+   ROLE-PLAY SIMULATOR
+   ============================================================ */
+const RP_SCRIPTS = {
+  gym: {
+    name: 'Marcus (Gym Owner)',
+    company: 'PowerFit Gym, Dubai',
+    easy: [
+      { speaker: 'prospect', text: "Hello?" },
+      { speaker: 'choices', options: [
+        { text: "Hi Marcus, this is [You] calling — quick cold call, worth 60 seconds?", score: 10, next: 'gym_easy_2a' },
+        { text: "Hi, can I speak to the owner please?", score: 4, next: 'gym_easy_2b' },
+        { text: "Hi, I'm calling about our marketing services...", score: 2, next: 'gym_easy_2c' },
+      ]},
+    ],
+    gym_easy_2a: [
+      { speaker: 'prospect', text: "Sure, go ahead — make it quick." },
+      { speaker: 'choices', options: [
+        { text: "We help gym owners convert more leads into members. Sound familiar?", score: 10, next: 'gym_easy_3a' },
+        { text: "We have a great software product I'd love to tell you about...", score: 3, next: 'gym_easy_3b' },
+        { text: "Are you currently getting leads from Instagram or Facebook?", score: 7, next: 'gym_easy_3c' },
+      ]},
+    ],
+    gym_easy_3a: [
+      { speaker: 'prospect', text: "Honestly yeah — we get leads but they ghost us after the first message." },
+      { speaker: 'choices', options: [
+        { text: "That's exactly what we solve. Worth a 20-min call with my director this week?", score: 10, next: 'gym_easy_win' },
+        { text: "Interesting — have you tried following up by phone?", score: 5, next: 'gym_easy_3d' },
+        { text: "We can send you some case studies first if you'd prefer.", score: 3, next: 'gym_easy_3e' },
+      ]},
+    ],
+    gym_easy_win: 'win',
+    gym_easy_2b: [
+      { speaker: 'prospect', text: "Speaking. What's this about?" },
+      { speaker: 'choices', options: [
+        { text: "Marcus, we help gym owners in Dubai turn leads into paying members. That something you deal with?", score: 8, next: 'gym_easy_3a' },
+        { text: "I'm calling from [Company] about a marketing opportunity...", score: 2, next: 'gym_easy_3b' },
+      ]},
+    ],
+    gym_easy_2c: [
+      { speaker: 'prospect', text: "Not interested. We already have a marketing agency." },
+      { speaker: 'choices', options: [
+        { text: "Totally get it — most gyms I speak with do. Quick question: are they booking you qualified appointments or just running ads?", score: 9, next: 'gym_easy_3a' },
+        { text: "Oh okay, sorry to bother you.", score: 0, next: 'gym_easy_loss' },
+        { text: "We're actually different from agencies — we focus on appointment setting specifically.", score: 6, next: 'gym_easy_3a' },
+      ]},
+    ],
+    gym_easy_3b: [
+      { speaker: 'prospect', text: "Look, I'm really busy right now. Can you email me?" },
+      { speaker: 'choices', options: [
+        { text: "Of course — and I will. But be honest: what happens to emails from people you don't know?", score: 9, next: 'gym_easy_3a' },
+        { text: "Sure, what's your email?", score: 1, next: 'gym_easy_loss' },
+      ]},
+    ],
+    gym_easy_3c: [
+      { speaker: 'prospect', text: "Yeah, mainly Facebook. Gets leads but conversion is low." },
+      { speaker: 'choices', options: [
+        { text: "That's exactly what we solve — we turn those leads into booked consultations. Worth a 20-minute call?", score: 10, next: 'gym_easy_win' },
+      ]},
+    ],
+    gym_easy_3d: [
+      { speaker: 'prospect', text: "We do, but it's inconsistent. Honestly it's a problem." },
+      { speaker: 'choices', options: [
+        { text: "That's exactly why I'm calling. My director does a 20-min strategy call — no pitch. When works for you?", score: 10, next: 'gym_easy_win' },
+      ]},
+    ],
+    gym_easy_3e: [
+      { speaker: 'prospect', text: "Sure, send it over." },
+      { speaker: 'choices', options: [
+        { text: "Will do — before I do, would it make sense to also grab 20 minutes so you can ask questions directly?", score: 8, next: 'gym_easy_win' },
+        { text: "Great, what's your email?", score: 2, next: 'gym_easy_loss' },
+      ]},
+    ],
+    gym_easy_loss: 'loss',
+  },
+  ecom: {
+    name: 'Sarah (E-com Founder)',
+    company: 'LuxeSkin, Online',
+    easy: [
+      { speaker: 'prospect', text: "Sarah speaking." },
+      { speaker: 'choices', options: [
+        { text: "Sarah, straight to it — cold call, 60 seconds. We help DTC brands reduce CAC. Sound relevant?", score: 10, next: 'ecom_easy_2a' },
+        { text: "Hi, is this the founder? I'm calling about your ads.", score: 3, next: 'ecom_easy_2b' },
+        { text: "Hi Sarah, I found your brand online and love what you're doing...", score: 5, next: 'ecom_easy_2a' },
+      ]},
+    ],
+    ecom_easy_2a: [
+      { speaker: 'prospect', text: "Depends. What's your angle?" },
+      { speaker: 'choices', options: [
+        { text: "We work with DTC brands spending on Meta — we build appointment funnels that turn ad clicks into booked sales calls. What's your current ROAS sitting at?", score: 10, next: 'ecom_easy_3a' },
+        { text: "We do sales and marketing consulting for e-commerce...", score: 3, next: 'ecom_easy_3b' },
+      ]},
+    ],
+    ecom_easy_3a: [
+      { speaker: 'prospect', text: "We're at about 2.1x — definitely room to improve." },
+      { speaker: 'choices', options: [
+        { text: "2.1x means your CAC is high relative to LTV. Our clients typically see 35-50% improvement in 60 days. Worth 20 minutes with our strategist?", score: 10, next: 'ecom_easy_win' },
+        { text: "That's not bad actually.", score: 1, next: 'ecom_easy_loss' },
+      ]},
+    ],
+    ecom_easy_2b: [
+      { speaker: 'prospect', text: "I'm the founder yes. What do you want?" },
+      { speaker: 'choices', options: [
+        { text: "Sarah, we help DTC brands cut their CAC by 30%. Quick question — are you happy with your current conversion rate from paid traffic?", score: 9, next: 'ecom_easy_3a' },
+        { text: "I wanted to talk about improving your ad performance...", score: 4, next: 'ecom_easy_3b' },
+      ]},
+    ],
+    ecom_easy_3b: [
+      { speaker: 'prospect', text: "Send me an email." },
+      { speaker: 'choices', options: [
+        { text: "I will. And when DTC founders get cold emails, what usually happens to them? [pause] Exactly — that's why I called. Give me 2 minutes?", score: 9, next: 'ecom_easy_3a' },
+        { text: "Sure, what's your email address?", score: 1, next: 'ecom_easy_loss' },
+      ]},
+    ],
+    ecom_easy_win: 'win',
+    ecom_easy_loss: 'loss',
+  },
+  wellness: {
+    name: 'Khalid (Wellness Brand)',
+    company: 'Serenity Wellness, Abu Dhabi',
+    easy: [
+      { speaker: 'prospect', text: "Ahlan, who is this?" },
+      { speaker: 'choices', options: [
+        { text: "Ahlan Khalid — this is [You]. I'll be brief, I promise. I work with wellness brands in the Gulf to fill their client calendars. Got 60 seconds?", score: 10, next: 'well_easy_2a' },
+        { text: "Hi, I'm calling about a marketing opportunity for your wellness centre.", score: 3, next: 'well_easy_2b' },
+        { text: "Hello, can I speak to the business owner?", score: 4, next: 'well_easy_2b' },
+      ]},
+    ],
+    well_easy_2a: [
+      { speaker: 'prospect', text: "Yes, go ahead. What is it about?" },
+      { speaker: 'choices', options: [
+        { text: "We help wellness businesses in UAE and KSA consistently book high-value clients — not just leads that go cold. Is that something you're working on?", score: 10, next: 'well_easy_3a' },
+        { text: "We provide a software system for managing appointments...", score: 2, next: 'well_easy_3b' },
+      ]},
+    ],
+    well_easy_3a: [
+      { speaker: 'prospect', text: "Yes actually. We get referrals but it's not consistent. We want more premium clients." },
+      { speaker: 'choices', options: [
+        { text: "Perfect — that's exactly the problem we solve. My director does a strategy session, no commitment. Are you free Tuesday or Wednesday this week?", score: 10, next: 'well_easy_win' },
+        { text: "Can I send you some information first?", score: 3, next: 'well_easy_3b' },
+      ]},
+    ],
+    well_easy_2b: [
+      { speaker: 'prospect', text: "I am the owner. What are you selling?" },
+      { speaker: 'choices', options: [
+        { text: "I'm not selling anything today — I wanted to ask: is growing your premium client base something you're focused on right now?", score: 10, next: 'well_easy_3a' },
+        { text: "We have a lead generation service that can help your business...", score: 2, next: 'well_easy_3b' },
+      ]},
+    ],
+    well_easy_3b: [
+      { speaker: 'prospect', text: "I need to think about it. Call me next week." },
+      { speaker: 'choices', options: [
+        { text: "Of course — before I do, help me understand: is next week better because of timing, or is it more that you're not sure if it's relevant for you?", score: 9, next: 'well_easy_3a' },
+        { text: "Sure, I'll call next week. Thank you.", score: 0, next: 'well_easy_loss' },
+      ]},
+    ],
+    well_easy_win: 'win',
+    well_easy_loss: 'loss',
+  }
+};
+
+let rpState = { type: null, step: null, score: 0, maxScore: 0, turns: 0 };
+
+function startRolePlay() {
+  const type = document.getElementById('rp-prospect-type').value;
+  const difficulty = document.getElementById('rp-difficulty').value;
+
+  rpState = { type, difficulty, step: type + '_' + difficulty, score: 0, maxScore: 0, turns: 0 };
+
+  document.getElementById('rp-picker').style.display = 'none';
+  document.getElementById('rp-session').style.display = 'block';
+  document.getElementById('rp-outcome').style.display = 'none';
+
+  const script = RP_SCRIPTS[type];
+  document.getElementById('rp-title').textContent = '📞 Calling: ' + script.name;
+  document.getElementById('rp-subtitle').textContent = script.company;
+
+  document.getElementById('rp-feed').innerHTML = '';
+  addRpMessage('system', '📞 Phone is ringing...');
+  setTimeout(() => runRpStep(type + '_' + difficulty), 800);
+}
+
+function runRpStep(stepKey) {
+  const type = rpState.type;
+  const script = RP_SCRIPTS[type];
+  let steps = script[stepKey];
+
+  if (!steps || steps === 'win') { rpOutcome('win'); return; }
+  if (steps === 'loss') { rpOutcome('loss'); return; }
+
+  steps.forEach((step, i) => {
+    if (step.speaker === 'prospect') {
+      setTimeout(() => addRpMessage('prospect', step.text, RP_SCRIPTS[type].name), i * 300);
+    } else if (step.speaker === 'choices') {
+      setTimeout(() => renderRpChoices(step.options), (i + 1) * 400);
+    }
+  });
+}
+
+function addRpMessage(speaker, text, name) {
+  const feed = document.getElementById('rp-feed');
+  if (!feed) return;
+  const isProspect = speaker === 'prospect';
+  const isSystem = speaker === 'system';
+  const div = document.createElement('div');
+  div.style.cssText = `display:flex;align-items:flex-start;gap:8px;${isProspect ? '' : isSystem ? 'justify-content:center;' : 'flex-direction:row-reverse;'}`;
+
+  if (isSystem) {
+    div.innerHTML = `<span class="t-small text-muted" style="font-style:italic;text-align:center;width:100%">${text}</span>`;
+  } else {
+    div.innerHTML = `
+      ${isProspect ? `<div style="width:32px;height:32px;border-radius:50%;background:var(--bg-elevated);border:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;">👤</div>` : ''}
+      <div style="max-width:80%;padding:10px 14px;border-radius:${isProspect ? '4px 14px 14px 14px' : '14px 4px 14px 14px'};background:${isProspect ? 'var(--bg-elevated)' : 'rgba(0,229,255,0.12)'};border:1px solid ${isProspect ? 'var(--border-subtle)' : 'var(--border-active)'};animation:fadeIn 0.2s ease;">
+        ${isProspect ? `<div style="font-size:10px;color:var(--text-muted);margin-bottom:4px;font-weight:600;">${name}</div>` : `<div style="font-size:10px;color:var(--accent-primary);margin-bottom:4px;font-weight:600;">YOU</div>`}
+        <div class="t-small" style="color:var(--text-primary);line-height:1.5">${text}</div>
+      </div>
+      ${!isProspect ? `<div style="width:32px;height:32px;border-radius:50%;background:rgba(0,229,255,0.15);border:1px solid var(--border-active);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;">🎯</div>` : ''}`;
+  }
+
+  feed.appendChild(div);
+  feed.scrollTop = feed.scrollHeight;
+}
+
+function renderRpChoices(options) {
+  const choicesEl = document.getElementById('rp-choices');
+  if (!choicesEl) return;
+  rpState.maxScore += Math.max(...options.map(o => o.score));
+
+  choicesEl.innerHTML = `<div class="t-label mb-1" style="color:var(--text-muted)">YOUR RESPONSE:</div>` +
+    options.map((opt, i) => `
+      <button class="quiz-option" onclick="selectRpChoice(${i})" data-score="${opt.score}" data-next="${opt.next}">
+        <span style="width:24px;height:24px;border-radius:50%;background:var(--bg-base);border:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">${String.fromCharCode(65+i)}</span>
+        ${opt.text}
+      </button>`).join('');
+}
+
+function selectRpChoice(idx) {
+  const choicesEl = document.getElementById('rp-choices');
+  const buttons = choicesEl.querySelectorAll('.quiz-option');
+  const selected = buttons[idx];
+  const score = parseInt(selected.dataset.score);
+  const next = selected.dataset.next;
+
+  rpState.score += score;
+  rpState.turns++;
+
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === idx) b.style.borderColor = score >= 8 ? 'var(--accent-green)' : score >= 5 ? 'var(--accent-gold)' : 'var(--accent-red)';
+  });
+
+  addRpMessage('you', selected.textContent.trim().substring(1).trim());
+  choicesEl.innerHTML = '';
+
+  setTimeout(() => runRpStep(next), 600);
+}
+
+function rpOutcome(result) {
+  const pct = rpState.maxScore > 0 ? Math.round((rpState.score / rpState.maxScore) * 100) : 0;
+  const isWin = result === 'win';
+  const outcomeEl = document.getElementById('rp-outcome');
+  document.getElementById('rp-choices').innerHTML = '';
+
+  addRpMessage('system', isWin ? '📅 Appointment booked! Call ended.' : '📵 Call ended — no appointment set.');
+
+  outcomeEl.style.display = 'block';
+  outcomeEl.innerHTML = `<div class="card mt-2" style="border-color:${isWin ? 'var(--accent-green)' : 'var(--accent-red)'};box-shadow:0 0 16px ${isWin ? 'rgba(0,230,118,0.2)' : 'rgba(255,82,82,0.1)'};">
+    <div class="t-label mb-2" style="color:${isWin ? 'var(--accent-green)' : 'var(--accent-red)'};">${isWin ? '✅ APPOINTMENT SET!' : '❌ CALL ENDED — NO SET'}</div>
+    <div class="flex-between mb-1">
+      <span class="t-small text-muted">Performance Score</span>
+      <span class="t-small" style="font-weight:700;color:${pct >= 75 ? 'var(--accent-green)' : pct >= 50 ? 'var(--accent-gold)' : 'var(--accent-red)'};">${pct}%</span>
+    </div>
+    <div class="progress-bar mb-2"><div class="progress-fill" style="width:${pct}%;background:${pct >= 75 ? 'var(--accent-green)' : pct >= 50 ? 'var(--accent-gold)' : 'var(--accent-red)'}"></div></div>
+    <p class="t-small text-muted mb-2">${pct >= 80 ? '🔥 Excellent execution — confident, value-led, direct close. Do this on every real call.' : pct >= 60 ? '👍 Solid approach. Work on closing faster when the prospect shows interest — don\'t wait.' : '⚠️ Focus on leading with their pain point, not your product. And always ask for the meeting directly.'}</p>
+    <div class="flex gap-1">
+      <button class="btn btn-primary" style="flex:1" onclick="startRolePlay()">🔄 Try Again</button>
+      <button class="btn btn-ghost" style="flex:1" onclick="endRolePlay()">← Back</button>
+    </div>
+  </div>`;
+
+  // Mark drill item 2 as done if they completed a roleplay
+  if (!APP.drills) APP.drills = {};
+  const today = new Date().toDateString();
+  if (!APP.drills[today]) APP.drills[today] = {};
+  if (!APP.drills[today][2]) { APP.drills[today][2] = true; saveState(); renderDrills(); }
+}
+
+function endRolePlay() {
+  document.getElementById('rp-picker').style.display = 'block';
+  document.getElementById('rp-session').style.display = 'none';
+}
+
+/* ============================================================
+   CALL DEBRIEF TEMPLATE
+   ============================================================ */
+function saveDebrief() {
+  const date = document.getElementById('db-date')?.value?.trim();
+  const dials = document.getElementById('db-dials')?.value;
+  const outcome = document.getElementById('db-outcome')?.value;
+  const wentWell = document.getElementById('db-went-well')?.value?.trim();
+  const objection = document.getElementById('db-objection')?.value?.trim();
+  const handled = document.getElementById('db-handled')?.value?.trim();
+  const different = document.getElementById('db-different')?.value?.trim();
+  const confidence = document.getElementById('db-confidence')?.value || 5;
+
+  if (!date) { showToast('⚠️ Add a session label first'); return; }
+  if (!wentWell && !objection) { showToast('⚠️ Fill in at least one reflection field'); return; }
+
+  if (!APP.debriefs) APP.debriefs = [];
+  APP.debriefs.unshift({
+    id: Date.now(),
+    date, dials: dials || '?', outcome, wentWell, objection, handled, different,
+    confidence: parseInt(confidence),
+    saved: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+  });
+  if (APP.debriefs.length > 30) APP.debriefs.pop();
+  saveState();
+  renderDebriefHistory();
+
+  // Clear form
+  ['db-date','db-went-well','db-objection','db-handled','db-different'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const conf = document.getElementById('db-confidence');
+  if (conf) conf.value = 5;
+  const confVal = document.getElementById('db-conf-val');
+  if (confVal) confVal.textContent = '5';
+
+  showToast('📝 Debrief saved!');
+}
+
+function renderDebriefHistory() {
+  const el = document.getElementById('debrief-history');
+  if (!el) return;
+  if (!APP.debriefs || APP.debriefs.length === 0) {
+    el.innerHTML = '<div class="t-small text-muted" style="text-align:center;padding:var(--sp-2);font-style:italic;">No debrief entries yet. Fill the form above after your next session.</div>';
+    return;
+  }
+
+  const outcomeIcons = { set:'✅', hotlead:'🔥', callback:'🔄', learning:'📖', tough:'💪' };
+  const confColor = (c) => c >= 8 ? 'var(--accent-green)' : c >= 5 ? 'var(--accent-gold)' : 'var(--accent-red)';
+
+  el.innerHTML = APP.debriefs.slice(0, 8).map(d => `
+    <div class="card mb-1" style="padding:var(--sp-1) var(--sp-2);">
+      <div class="flex-between mb-1">
+        <div>
+          <div class="t-small" style="font-weight:600;color:var(--text-primary);">${d.date}</div>
+          <div class="t-small text-muted">${d.dials} dials · ${outcomeIcons[d.outcome] || ''} ${d.outcome}</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-family:var(--font-display);font-size:var(--size-lg);font-weight:800;color:${confColor(d.confidence)};line-height:1;">${d.confidence}</div>
+          <div style="font-size:10px;color:var(--text-muted);">conf.</div>
+        </div>
+      </div>
+      ${d.wentWell ? `<div class="t-small text-muted mb-1"><b style="color:var(--accent-green)">✓</b> ${d.wentWell}</div>` : ''}
+      ${d.different ? `<div class="t-small text-muted"><b style="color:var(--accent-gold)">→</b> ${d.different}</div>` : ''}
+    </div>`).join('');
+}
+
+/* ============================================================
+   WEEKLY CHALLENGE SYSTEM
+   ============================================================ */
+const WEEKLY_CHALLENGES = [
+  { day: 1, title: 'Day 1 — First Contact', task: 'Make 5 real cold calls. Don\'t worry about outcome. Just dial, speak, log.', action: 'Practice → Call Log', icon: '📞' },
+  { day: 2, title: 'Day 2 — Script Mastery', task: 'Read the full OPEN-HOOK-QUALIFY-CLOSE script out loud 5 times. Record yourself on the last read.', action: 'Practice → Scripts', icon: '📖' },
+  { day: 3, title: 'Day 3 — Objection Fighter', task: 'Handle a "Not interested" and "Send me an email" live on real calls. Log how it went.', action: 'Practice → Objections', icon: '💬' },
+  { day: 4, title: 'Day 4 — Role-Play Gauntlet', task: 'Complete all 3 prospect types in the Role-Play simulator. Screenshot your scores.', action: 'Practice → Role-Play', icon: '🎭' },
+  { day: 5, title: 'Day 5 — Volume Day', task: 'Make 20+ dials. Log every single one. Focus on quantity — speed over perfection today.', action: 'Practice → Call Log', icon: '🔥' },
+  { day: 6, title: 'Day 6 — Qualification Drill', task: 'On every conversation today, ask at least 2 qualifying questions. Log results in debrief.', action: 'Practice → Debrief', icon: '🔍' },
+  { day: 7, title: 'Day 7 — Book Your First Set', task: 'Set a real appointment today. If you haven\'t yet — your only goal is to book one call on a closer\'s calendar.', action: 'Practice → Call Log', icon: '🎯' },
+];
+
+function renderChallenges() {
+  const el = document.getElementById('challenge-list');
+  if (!el) return;
+  if (!APP.challenges) APP.challenges = {};
+
+  let currentDay = 1;
+  for (let i = 1; i <= 7; i++) {
+    if (APP.challenges[i]) currentDay = Math.min(i + 1, 7);
+    else { currentDay = i; break; }
+  }
+  // If all done
+  if (Object.values(APP.challenges).filter(Boolean).length === 7) currentDay = 8;
+
+  const badge = document.getElementById('challenge-badge');
+  if (badge) badge.textContent = currentDay <= 7 ? 'Day ' + currentDay : '✅ Done!';
+
+  el.innerHTML = WEEKLY_CHALLENGES.map(c => {
+    const done = !!APP.challenges[c.day];
+    const locked = c.day > currentDay;
+    const isCurrent = c.day === currentDay;
+
+    return `<div class="lesson-item ${done ? 'done' : ''}"
+      style="${locked ? 'opacity:0.35;pointer-events:none;' : ''} ${isCurrent ? 'border-color:rgba(179,136,255,0.5);' : ''}"
+      onclick="${!locked && !done ? `completeChallenge(${c.day})` : ''}"
+      tabindex="${locked ? -1 : 0}"
+      role="button"
+      aria-label="Day ${c.day} challenge"
+      onkeydown="if(event.key==='Enter'&&!${locked})completeChallenge(${c.day})">
+      <div class="lesson-check" style="${done ? 'background:var(--accent-purple);border-color:var(--accent-purple);' : isCurrent ? 'border-color:rgba(179,136,255,0.7);' : ''}">
+        ${done ? '✓' : locked ? '🔒' : c.icon}
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-title" style="${isCurrent ? 'color:var(--accent-purple)' : ''}">${c.title}</div>
+        <div class="lesson-meta">${c.task.substring(0, 65)}${c.task.length > 65 ? '…' : ''}</div>
+        ${isCurrent ? `<div class="lesson-meta" style="color:var(--accent-primary);margin-top:4px;">→ ${c.action}</div>` : ''}
+      </div>
+      ${isCurrent ? `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation();completeChallenge(${c.day})" style="flex-shrink:0;padding:4px 10px;min-height:36px;font-size:10px;">Done ✓</button>` : ''}
+    </div>`;
+  }).join('');
+
+  const completeMsg = document.getElementById('challenge-complete-msg');
+  if (completeMsg) {
+    completeMsg.style.display = Object.values(APP.challenges).filter(Boolean).length === 7 ? 'block' : 'none';
+  }
+}
+
+function completeChallenge(day) {
+  if (!APP.challenges) APP.challenges = {};
+  APP.challenges[day] = true;
+  saveState();
+  renderChallenges();
+  const c = WEEKLY_CHALLENGES.find(ch => ch.day === day);
+  showToast(`✅ Day ${day} complete! ${day < 7 ? 'Day ' + (day+1) + ' unlocked.' : '🎉 All 7 days done!'}`);
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function init() {
+  loadState();
+  updateStreak();
+  renderCallLog();
+  renderObjLog();
+  renderQuiz();
+  renderDrills();
+  renderGlossary();
+  renderChallenges();
+  renderDebriefHistory();
+  loadSavedInputs();
+  updateDashboard();
+  calcKPIRates();
+  registerSW();
+}
+
+// Boot
+document.addEventListener('DOMContentLoaded', init);
+
+// PWA Install
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+</script>
+</body>
+</html>
